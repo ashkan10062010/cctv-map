@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
 <meta name="theme-color" content="#F4F1EA">
-<meta name="description" content="دفتر دوربین محله — ثبت و نقشه‌برداری دستی محل دوربین‌های نظارتی با نقشه ماهواره‌ای، بدون نیاز به کلید API">
+<meta name="description" content="دفتر دوربین محله — ثبت و نقشه‌برداری دستی محل دوربین‌های نظارتی، بدون نیاز به کلید API">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="دفتر دوربین محله">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-title" content="دفتر دوربین">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- آیکون و مانیفست به‌صورت درون‌فایلی ساخته می‌شوند؛ هیچ فایل خارجی (۴۰۴) لازم نیست -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23F4F1EA'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%231C1A17' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23E4572E'/%3E%3Cpath d='M32 6v10M32 48v10M6 32h10M48 32h10' stroke='%231C1A17' stroke-width='5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -18,9 +18,9 @@
 <title>دفتر دوربین محله — ثبت موقعیت دوربین‌های نظارتی</title>
 <style>
 :root{
-  --paper:#F4F1EA; --card:#FFFDF8; --ink:#1C1A17; --ink2:#7A756B; --line:#D9D3C7;
+  --paper:#F4F1EA; --card:#FFFDF8; --ink:#1C1A17; --ink2:#6F6A60; --line:#D9D3C7;
   --orange:#E4572E; --cyan:#0F8B8D; --ochre:#B07D2B; --olive:#5E6B3A; --slate:#4A5B6B; --rose:#9B3A52;
-  --bar:56px; --tabs:66px; --head:80px;
+  --bar:56px; --tabs:66px; --head:80px; --sx:14px;
   --tex:url("https://images.pexels.com/photos/7953157/pexels-photo-7953157.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940");
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -32,14 +32,17 @@ body{
 }
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none}
+button:disabled{cursor:not-allowed}
 a{color:inherit}
+:focus-visible{outline:2.5px solid var(--cyan);outline-offset:2px}
 .mono{font-family:"JetBrains Mono","Vazirmatn",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-/* حروف فارسی به‌هم‌پیوسته‌اند؛ فاصله‌گذاری زیاد اتصال‌ها را می‌شکند، پس کم نگه داشته می‌شود */
+/* حروف فارسی به‌هم‌پیوسته‌اند؛ فاصله‌گذاری زیاد اتصال‌ها را می‌شکند */
 .micro{font-size:10px;letter-spacing:.08em;font-weight:800;color:var(--ink2);line-height:1.6}
 .tex::before{content:"";position:absolute;inset:0;background-image:var(--tex);background-size:cover;
   background-position:center;opacity:.30;mix-blend-mode:multiply;pointer-events:none;z-index:0}
+.hidden{display:none!important}
 
-/* ─── shell ─────────────────────────────────────────── */
+/* ─── شل برنامه ─────────────────────────────────────── */
 #app{position:fixed;inset:0;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .appbar{position:relative;flex:0 0 auto;height:var(--bar);display:flex;align-items:center;gap:10px;
   padding:0 14px;background:var(--paper);border-bottom:1px solid var(--ink);z-index:1700;overflow:hidden}
@@ -47,7 +50,7 @@ a{color:inherit}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
 .brand svg{flex:0 0 auto}
 .brand h1{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
-.brand .sub{display:block;font-size:9.5px;letter-spacing:.05em;font-weight:700;color:var(--ink2)}
+.brand .sub{display:block;font-size:9.5px;letter-spacing:.05em;font-weight:700;color:var(--ink2);white-space:nowrap}
 .bar-right{margin-inline-start:auto;display:flex;align-items:center;gap:7px}
 .pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--ink);
   border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;white-space:nowrap}
@@ -60,22 +63,20 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .view{position:absolute;inset:0;display:none}
 .view.active{display:block}
 
-/* ─── map ───────────────────────────────────────────── */
+/* ─── نقشه (پایین‌ترین لایه) ────────────────────────── */
 .map-wrap{position:absolute;inset:0;overflow:hidden;background:#0d0d0c}
-/* کانتینر نقشه پایین‌ترین لایه است؛ isolate باعث می‌شود پن‌های Leaflet (تا z≈800)
-   هرگز نتوانند روی دکمه‌ها و برگه‌ها بیایند */
 #map{position:absolute;inset:0;background:#0d0d0c;direction:ltr;z-index:1;isolation:isolate}
 .leaflet-container{direction:ltr;font-family:"JetBrains Mono",monospace}
 .leaflet-control-attribution{background:rgba(255,253,248,.82)!important;color:#4a463f!important;font-size:9px!important;
   border-radius:4px 0 0 0;direction:ltr}
-.leaflet-bottom{bottom:92px} /* جلوگیری از پوشیده شدن توسط برگهٔ پایین */
 .leaflet-control-attribution a{color:#4a463f!important}
-.cam-pin svg{filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
-.cam-pin{animation:drop .32s cubic-bezier(.16,1,.3,1) both}
+.leaflet-bottom{bottom:92px} /* جلوگیری از پوشیده شدن توسط برگهٔ پایین */
+/* انیمیشن روی عنصر داخلی است؛ روی خودِ مارکر transform لیفلت را بازنویسی می‌کرد */
+.cam-pin svg{display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));transform-origin:50% 100%;
+  animation:drop .32s cubic-bezier(.16,1,.3,1) both}
 @keyframes drop{from{opacity:0;transform:translateY(-10px) scale(.85)}to{opacity:1;transform:none}}
 
-/* reticle */
-/* مرکز صلیب (۶۶ پیکسل بالاتر از پایینِ بلوکِ نشانگر) باید دقیقاً روی مرکز نقشه بیفتد */
+/* نشانگر مرکز */
 .reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-66px);z-index:1100;pointer-events:none;
   display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .3s ease,visibility .3s ease}
 .view.sheet-open .reticle{opacity:0;visibility:hidden}
@@ -86,17 +87,17 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .ticker{pointer-events:auto;background:rgba(28,26,23,.86);border:1px solid rgba(255,253,248,.35);
   border-radius:6px;padding:5px 9px 6px;text-align:center;backdrop-filter:blur(3px)}
 .ticker-val{color:#FFFDF8;font-size:13.5px;font-weight:700;direction:ltr;line-height:1.4}
-.ticker-act{display:block;margin-top:3px;color:#FFB39B;font-size:11.5px;font-weight:800;letter-spacing:.02em;padding:2px 4px}
+.ticker-act{display:block;margin:3px auto 0;color:#FFB39B;font-size:11.5px;font-weight:800;letter-spacing:.02em;padding:2px 4px}
 .ticker-act:active{color:#fff}
 
-/* layer toggle */
+/* سوییچ لایه */
 .layer-toggle{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;z-index:1300;display:flex;gap:2px;
   background:rgba(255,253,248,.94);border:1px solid var(--ink);border-radius:8px;padding:3px;
   box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:calc(100% - 76px)}
-.layer-btn{padding:6px 9px;font-size:11.5px;font-weight:700;border-radius:5px;color:var(--ink2);line-height:1.3}
+.layer-btn{padding:6px 9px;font-size:11.5px;font-weight:700;border-radius:5px;color:var(--ink2);line-height:1.3;white-space:nowrap}
 .layer-btn.on{background:var(--ink);color:var(--paper)}
 
-/* tools */
+/* ابزارها */
 .map-tools{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:1300;
   display:flex;flex-direction:column;gap:7px}
 .tool{width:46px;height:46px;border-radius:12px;background:rgba(255,253,248,.95);border:1px solid var(--ink);
@@ -106,7 +107,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .tool.gps.busy{animation:blink 1s ease-in-out infinite}
 @keyframes blink{50%{opacity:.5}}
 
-/* notices */
+/* اعلان‌ها */
 .notices{position:absolute;top:calc(62px + env(safe-area-inset-top));left:10px;right:66px;z-index:1400;
   display:flex;flex-direction:column;gap:6px;pointer-events:none;max-height:46%;overflow-y:auto}
 .notice{pointer-events:auto;background:var(--card);border:1px solid var(--ink);border-inline-start:4px solid var(--cyan);
@@ -118,7 +119,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .notice>span{flex:1;min-width:0}
 .notice b{font-weight:800}
 
-/* ─── bottom sheet ──────────────────────────────────── */
+/* ─── برگهٔ پایین ──────────────────────────────────── */
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:1500;background:var(--card);border-top:1px solid var(--ink);
   box-shadow:0 -18px 40px rgba(28,26,23,.22);display:flex;flex-direction:column;max-height:calc(100% - 6px);
   transform:translateY(calc(100% - var(--head)));transition:transform .44s cubic-bezier(.16,1,.3,1);overflow:hidden}
@@ -138,18 +139,20 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .sheet-body{position:relative;z-index:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:4px 16px calc(22px + env(safe-area-inset-bottom))}
 
-/* form sections */
+/* بخش‌های فرم */
 .fsec{padding:14px 0 4px;border-bottom:1px solid var(--line)}
 .fsec:last-of-type{border-bottom:none}
 .fsec-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .fsec-h .num{font-size:11px;font-weight:700;color:var(--orange)}
 .fsec-h .rule{flex:1;height:1px;background:var(--line)}
-.coordbig{display:flex;align-items:center;gap:8px;background:var(--ink);border-radius:8px;padding:9px 11px;margin-bottom:12px}
+.coordbig{display:flex;align-items:center;gap:8px;background:var(--ink);border-radius:8px;padding:9px 11px;margin-bottom:8px}
 .coordbig .val{flex:1;color:#FFFDF8;font-size:17px;font-weight:700;direction:ltr;text-align:left;line-height:1.5;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .coordbig .lbl{color:#B8B2A6;font-size:9.5px;letter-spacing:.05em;font-weight:700;display:block;margin-bottom:1px}
 .icon-btn{flex:0 0 auto;width:38px;height:38px;border-radius:7px;background:rgba(255,253,248,.14);display:grid;place-items:center;color:#FFFDF8}
 .icon-btn:active{background:rgba(255,253,248,.3)}
+.pinrow{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.pinhint{font-size:11.5px;font-weight:600;color:var(--ink2)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .field{display:block}
 .field .micro{display:block;margin-bottom:2px}
@@ -160,12 +163,14 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .pasterow{display:flex;gap:8px;align-items:flex-end;margin-top:12px}
 .pasterow .field{flex:1}
 .btn-ghost{background:var(--card);border:1.5px solid var(--ink);border-radius:8px;padding:10px 13px;
-  font-size:13px;font-weight:700;line-height:1.3;transition:background .15s,transform .1s;white-space:nowrap}
+  font-size:13px;font-weight:700;line-height:1.3;transition:background .15s,transform .1s;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .btn-ghost:active{transform:scale(.97);background:#EFEAE0}
+.btn-ghost.small{padding:7px 11px;font-size:12.5px;min-height:38px;border-radius:7px}
+.btn-ghost:disabled{opacity:.4;transform:none;background:var(--card)}
 .btn-primary{background:var(--orange);color:#fff;border-radius:8px;padding:13px 16px;font-size:15px;font-weight:800;
   box-shadow:0 4px 0 #A93A1B;transition:transform .12s,box-shadow .12s;line-height:1.3}
 .btn-primary:active{transform:translateY(3px);box-shadow:0 1px 0 #A93A1B}
-.btn-primary.big{width:100%;font-size:16px;padding:15px}
 .btn-cyan{background:var(--cyan);color:#fff;border-radius:8px;padding:11px 14px;font-size:13.5px;font-weight:800;
   display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 0 #0a5f60;transition:transform .12s,box-shadow .12s}
 .btn-cyan:active{transform:translateY(3px);box-shadow:0 1px 0 #0a5f60}
@@ -189,30 +194,56 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .link-map{display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;background:var(--card);
   border:1.5px solid var(--ink);border-radius:8px;padding:0 14px;font-size:13px;font-weight:800;white-space:nowrap}
 .link-map:active{background:#EFEAE0}
-.hidden{display:none!important}
 
-/* ─── list / backup views ───────────────────────────── */
-.scroller{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 14px 34px}
+/* ─── نمای فهرست / پشتیبان ─────────────────────────── */
+.scroller{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px var(--sx) 34px}
 .view-head{display:flex;align-items:flex-end;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:9px;margin-bottom:14px}
 .view-head h2{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
 .view-head .cnt{margin-inline-start:auto;background:var(--ink);color:var(--paper);border-radius:6px;padding:2px 10px;
-  font-size:14px;font-weight:700}
-.note{font-size:12.5px;color:var(--ink2);font-weight:600;margin:-6px 0 14px;line-height:1.8}
+  font-size:14px;font-weight:700;white-space:nowrap}
+.note{font-size:12.5px;color:var(--ink2);font-weight:600;margin:-6px 0 12px;line-height:1.8}
+
+/* جستجو و فیلتر */
+.listbar{position:sticky;top:0;z-index:20;margin:0 calc(var(--sx) * -1) 12px;padding:10px var(--sx) 8px;
+  background:var(--paper);border-bottom:1px solid var(--line)}
+.searchbox{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--ink);border-radius:9px;
+  padding:0 11px;min-height:48px;color:var(--ink2)}
+.searchbox:focus-within{border-color:var(--orange);color:var(--orange)}
+.searchbox input{flex:1;min-width:0;background:transparent;border:none;outline:none;font-size:16px;font-weight:600;
+  padding:8px 0;color:var(--ink)}
+.searchbox input::placeholder{color:#A9A397;font-weight:500}
+.searchbox input::-webkit-search-cancel-button{display:none}
+.searchbox .clr{flex:0 0 auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--paper);color:var(--ink)}
+.searchbox .clr:active{background:#E6E0D3}
+.fchips{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fchips::-webkit-scrollbar{display:none}
+.fchip{flex:0 0 auto;display:inline-flex;gap:6px;align-items:center;background:var(--card);border:1.5px solid var(--line);
+  border-radius:999px;padding:6px 8px 6px 12px;font-size:13px;font-weight:700;color:var(--ink2);min-height:40px;transition:all .15s;white-space:nowrap}
+.fchip .n{font-size:11px;background:var(--paper);border-radius:999px;padding:0 7px;min-width:22px;text-align:center;color:var(--ink);line-height:1.8}
+.fchip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.fchip.on .n{background:var(--orange);color:#fff}
+.fchip.zero:not(.on){opacity:.55}
+.fchip:active{transform:scale(.96)}
+.fcount{font-size:12px;font-weight:700;color:var(--ink2);margin-top:4px}
+.fcount b{color:var(--ink)}
 
 .slip{position:relative;background:var(--card);border:1px solid var(--ink);border-radius:8px;padding:12px 13px;margin-bottom:12px;
   box-shadow:3px 3px 0 rgba(28,26,23,.10)}
 .slip::after{content:"";position:absolute;inset:0;background-image:var(--tex);background-size:cover;opacity:.22;
   mix-blend-mode:multiply;pointer-events:none;border-radius:8px}
 .slip>*{position:relative;z-index:1}
-.slip-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.slip-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
 .badge{display:inline-flex;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--ink);
   border-radius:4px;padding:2px 8px;font-size:11.5px;font-weight:800}
 .badge i{width:8px;height:8px;border-radius:2px;background:var(--orange)}
-.slip-time{margin-inline-start:auto;font-size:11px;color:var(--ink2);font-weight:600}
+.badge.draft{border-style:dashed}
+.code-tag{display:inline-block;font-size:11px;font-weight:700;background:var(--ink);color:var(--paper);border-radius:4px;
+  padding:1px 7px;direction:ltr;letter-spacing:.02em;line-height:1.7}
 .slip-title{margin:0 0 4px;font-size:16.5px;font-weight:800;line-height:1.6}
 .slip-meta{font-size:12px;color:var(--ink2);font-weight:700;margin-bottom:6px}
 .slip-coord{font-size:14.5px;font-weight:700;background:var(--ink);color:#FFFDF8;border-radius:5px;
-  padding:6px 10px;direction:ltr;text-align:left;margin-bottom:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  padding:6px 10px;direction:ltr;text-align:left;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slip-times{font-size:11px;color:var(--ink2);font-weight:600;margin-bottom:9px;line-height:1.8}
 .slip-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .act{background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:9px 6px;font-size:12px;
   font-weight:700;min-height:40px;transition:background .14s,transform .1s;line-height:1.4}
@@ -224,6 +255,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .empty{border:1.5px dashed var(--line);border-radius:8px;padding:34px 20px;text-align:center;background:rgba(255,253,248,.6)}
 .empty h3{margin:12px 0 6px;font-size:17px;font-weight:800}
 .empty p{margin:0;font-size:13px;color:var(--ink2);font-weight:600;line-height:1.9}
+.empty .btn-primary{margin-top:14px}
 
 .panel{position:relative;background:var(--card);border:1px solid var(--ink);border-radius:8px;padding:14px;margin-bottom:14px;overflow:hidden}
 .panel::before{content:"";position:absolute;inset:0;background-image:var(--tex);background-size:cover;opacity:.24;
@@ -241,7 +273,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .btn-wide small{font-size:11px;font-weight:600;color:var(--ink2);display:block;letter-spacing:0}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dotted var(--line);font-size:13.5px;font-weight:600}
 .kv:last-child{border-bottom:none}
-.kv b{font-weight:800}
+.kv b{font-weight:800;text-align:end}
 .docs{font-size:13.5px;line-height:2.1;font-weight:600}
 .docs h4{margin:14px 0 4px;font-size:14px;font-weight:800;color:var(--orange)}
 .docs h4:first-child{margin-top:0}
@@ -250,7 +282,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
   padding:1px 6px;border-radius:4px;direction:ltr;display:inline-block}
 .docs li{margin-bottom:5px}
 
-/* ─── tabs ──────────────────────────────────────────── */
+/* ─── تب‌ها ────────────────────────────────────────── */
 .tabbar{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);
   border-top:1px solid var(--ink);z-index:1600;padding-bottom:env(safe-area-inset-bottom)}
 .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
@@ -263,31 +295,60 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .tab .badge-n{position:absolute;top:8px;inset-inline-start:calc(50% + 8px);background:var(--orange);color:#fff;
   font-size:9.5px;font-weight:800;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;padding:0 4px}
 
-/* toast */
-#toast{position:fixed;left:50%;bottom:calc(var(--tabs) + 16px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:2000;
+/* ─── Toast ────────────────────────────────────────── */
+#toast{position:fixed;left:50%;bottom:calc(var(--tabs) + 16px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:3100;
   background:var(--ink);color:#FFFDF8;padding:11px 18px;border-radius:8px;font-size:13.5px;font-weight:700;
   box-shadow:0 10px 26px rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.16,1,.3,1);
   max-width:88vw;text-align:center;line-height:1.7}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* leaflet popup */
+/* ─── مودال تأیید درون‌برنامه‌ای ───────────────────── */
+.modal-root{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;
+  padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.modal-backdrop{position:absolute;inset:0;background:rgba(28,26,23,.6);backdrop-filter:blur(2px);animation:fadeIn .2s ease both}
+.modal{position:relative;width:100%;max-width:430px;max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--card);
+  border:1.5px solid var(--ink);border-radius:10px;box-shadow:6px 6px 0 rgba(28,26,23,.35);padding:18px 18px 16px;
+  animation:rise .3s cubic-bezier(.16,1,.3,1) both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.modal-head{display:flex;gap:12px;align-items:flex-start}
+.modal-icon{flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--paper);
+  border:1.5px solid var(--ink);color:var(--ink)}
+.modal-icon.danger{background:#FDF1F3;border-color:var(--rose);color:var(--rose)}
+.modal-icon.info{background:#E9F5F5;border-color:var(--cyan);color:var(--cyan)}
+.modal h3{margin:0;font-size:17.5px;font-weight:800;line-height:1.6}
+.modal p{margin:4px 0 0;font-size:13.5px;color:#3c3832;font-weight:600;line-height:1.95}
+.modal-extra{margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+  font-size:13px;font-weight:600;line-height:1.95}
+.modal-extra ul{margin:0;padding-inline-start:18px}
+.modal-extra .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.modal-extra .xcoord{direction:ltr;text-align:left;font-weight:700;font-size:13px}
+.modal-actions{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.mbtn{min-height:48px;border-radius:8px;font-weight:800;font-size:14.5px;border:1.5px solid var(--ink);background:var(--paper);padding:8px 14px;line-height:1.5}
+.mbtn:active{transform:scale(.985)}
+.mbtn.primary{background:var(--orange);color:#fff;border-color:var(--orange);box-shadow:0 3px 0 #A93A1B}
+.mbtn.danger{background:var(--rose);color:#fff;border-color:var(--rose);box-shadow:0 3px 0 #6e2538}
+.mbtn.ghost{background:var(--card)}
+
+/* ─── پنجرهٔ بازشوی لیفلت ──────────────────────────── */
 .leaflet-popup-content-wrapper{background:var(--card);border:1.5px solid var(--ink);border-radius:7px;
   box-shadow:4px 4px 0 rgba(28,26,23,.25);padding:0;direction:rtl}
 .leaflet-popup-content{margin:11px 13px;font-family:Vazirmatn,sans-serif;line-height:1.7;min-width:210px}
 .leaflet-popup-tip{background:var(--card);border:1.5px solid var(--ink)}
 .leaflet-popup-close-button{color:var(--ink)!important;font-size:20px!important;width:26px!important;height:26px!important;top:2px!important}
-.pop-t{font-size:15.5px;font-weight:800;margin-bottom:6px;padding-inline-end:14px}
-.pop-row{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;margin-bottom:5px}
+.pop-t{font-size:15.5px;font-weight:800;margin-bottom:6px;padding-inline-start:20px}
+.pop-row{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;margin-bottom:5px;flex-wrap:wrap}
 .pop-row .micro{flex:0 0 auto}
 .pop-coord{font-size:13.5px;font-weight:700;background:var(--ink);color:#FFFDF8;border-radius:4px;padding:5px 8px;
   direction:ltr;text-align:left;margin:7px 0}
 .pop-acts{display:flex;gap:6px}
 .pop-acts button,.pop-acts a{flex:1;background:var(--paper);border:1.5px solid var(--ink);border-radius:5px;
-  padding:7px 4px;font-size:12px;font-weight:800;text-align:center;text-decoration:none;transition:background .14s}
+  padding:7px 4px;font-size:12px;font-weight:800;text-align:center;text-decoration:none;transition:background .14s;min-height:36px}
 .pop-acts button:active,.pop-acts a:active{background:#EAE5DA}
 
-/* desktop: right rail */
+/* دسکتاپ: ستون راست */
 @media (min-width:900px){
+  :root{--sx:30px}
   .map-wrap{right:400px}
   .sheet{top:0;bottom:0;left:auto;right:0;width:400px;max-height:none;transform:none!important;
     border-top:none;border-left:1px solid var(--ink);box-shadow:-14px 0 34px rgba(28,26,23,.14)}
@@ -298,7 +359,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
   .sheet-body{flex:1}
   .reticle{opacity:1!important;visibility:visible!important}
   .leaflet-bottom{bottom:0}
-  .scroller{padding:26px 30px 40px;max-width:1100px;margin:0 auto;inset:0 0 0 0}
+  .scroller{padding:26px var(--sx) 40px;max-width:1100px;margin:0 auto}
   .view-head h2{font-size:26px}
   .slip-acts{grid-template-columns:repeat(3,1fr)}
   .act.wide{grid-column:auto}
@@ -316,7 +377,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 <body>
 <div id="app">
 
-  <!-- ══ app bar ══ -->
+  <!-- ══ نوار بالا ══ -->
   <header class="appbar tex">
     <div class="brand">
       <svg width="26" height="26" viewBox="0 0 34 34" aria-hidden="true">
@@ -326,7 +387,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
       </svg>
       <div>
         <h1>دفتر دوربین محله</h1>
-        <span class="sub">ثبت موقعیت دوربین‌های نظارتی</span>
+        <span class="sub">ثبت موقعیت دوربین‌های نظارتی · نسخهٔ ۰٫۲</span>
       </div>
     </div>
     <div class="bar-right">
@@ -336,7 +397,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
   </header>
 
   <main>
-    <!-- ══ MAP VIEW ══ -->
+    <!-- ══ نمای نقشه ══ -->
     <section class="view active" id="viewMap">
       <div class="map-wrap">
         <div id="map"></div>
@@ -360,7 +421,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           <button class="tool" id="btnZout" aria-label="کوچک‌نمایی">
             <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>
           </button>
-          <button class="tool" id="btnHome" aria-label="بازگشت به مکان من">
+          <button class="tool" id="btnHome" title="رفتن به آخرین موقعیت GPS" aria-label="رفتن به آخرین موقعیت GPS">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 11.2 12 4l9 7.2"/><path d="M5.5 10.5V20h13v-9.5"/>
             </svg>
@@ -385,19 +446,19 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
         </div>
       </div>
 
-      <!-- quick log sheet -->
+      <!-- برگهٔ ثبت سریع -->
       <div class="sheet" id="sheet">
         <div class="sheet-head" id="sheetHead" role="button" tabindex="0" aria-expanded="false" aria-controls="sheetBody">
           <span class="grab"></span>
           <span class="head-main">
-            <span class="micro">مختصات انتخابی — برای باز کردن فرم ضربه بزنید</span>
+            <span class="micro" id="headLabel">مختصات انتخابی — برای باز کردن فرم ضربه بزنید</span>
             <span class="head-coord mono" id="headCoord">—</span>
           </span>
           <span class="sheet-cta" id="sheetCta">ثبت دوربین</span>
         </div>
 
         <div class="sheet-body" id="sheetBody">
-          <!-- 01 coordinates -->
+          <!-- ۰۱ مختصات -->
           <div class="fsec">
             <div class="fsec-h"><span class="num mono">01</span><span class="micro">مختصات</span><span class="rule"></span></div>
             <div class="coordbig">
@@ -410,6 +471,13 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
                   <rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>
                 </svg>
               </button>
+            </div>
+            <div class="pinrow">
+              <button class="btn-ghost small" id="clearPin" disabled>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                پاک‌کردن پین موقت
+              </button>
+              <span class="pinhint">روی نقشه ضربه بزنید یا پین را بکشید.</span>
             </div>
 
             <div class="grid2">
@@ -438,30 +506,30 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
             <div class="err-msg" id="gpsErr"></div>
           </div>
 
-          <!-- 02 title -->
+          <!-- ۰۲ عنوان -->
           <div class="fsec">
             <div class="fsec-h"><span class="num mono">02</span><span class="micro">توضیح کوتاه</span><span class="rule"></span></div>
             <label class="field"><span class="micro">عنوان / شرح محل</span>
               <input id="inTitle" placeholder="سر کوچه، دید به سمت غرب" maxlength="90" autocomplete="off"></label>
           </div>
 
-          <!-- 03 type -->
+          <!-- ۰۳ نوع -->
           <div class="fsec">
             <div class="fsec-h"><span class="num mono">03</span><span class="micro">نوع دوربین — الزامی</span><span class="rule"></span></div>
             <div class="chips" id="typeChips">
-              <button class="chip" data-type="bullet" data-color="#E4572E"><i></i>بولت</button>
-              <button class="chip" data-type="dome" data-color="#0F8B8D"><i></i>دام</button>
-              <button class="chip" data-type="ptz" data-color="#B07D2B"><i></i>چرخشی / PTZ</button>
-              <button class="chip" data-type="pano" data-color="#5E6B3A"><i></i>پانوراما / ۳۶۰</button>
-              <button class="chip" data-type="pinhole" data-color="#4A5B6B"><i></i>مخفی / پین‌هول</button>
-              <button class="chip" data-type="other" data-color="#9B3A52"><i></i>سایر</button>
+              <button class="chip" data-type="bullet"><i></i>بولت</button>
+              <button class="chip" data-type="dome"><i></i>دام</button>
+              <button class="chip" data-type="ptz"><i></i>چرخشی / PTZ</button>
+              <button class="chip" data-type="pano"><i></i>پانوراما / ۳۶۰</button>
+              <button class="chip" data-type="pinhole"><i></i>مخفی / پین‌هول</button>
+              <button class="chip" data-type="other"><i></i>سایر</button>
             </div>
             <div class="err-msg" id="typeErr">لطفاً یک نوع دوربین انتخاب کنید.</div>
           </div>
 
-          <!-- 04 fov -->
+          <!-- ۰۴ زاویه دید -->
           <div class="fsec">
-            <div class="fsec-h"><span class="num mono">04</span><span class="micro">زاویه دید — اختیاری</span><span class="rule"></span></div>
+            <div class="fsec-h"><span class="num mono">04</span><span class="micro">زاویه دید — اختیاری (روی نقشه به‌صورت گوهٔ جهت نمایش داده می‌شود)</span><span class="rule"></span></div>
             <div class="chips" id="fovChips">
               <button class="chip" data-fov="شمال">شمال</button>
               <button class="chip" data-fov="جنوب">جنوب</button>
@@ -471,13 +539,13 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
             </div>
           </div>
 
-          <!-- 05 submit -->
+          <!-- ۰۵ ثبت -->
           <div class="fsec" style="padding-bottom:8px">
             <div class="fsec-h"><span class="num mono">05</span><span class="micro">ثبت</span><span class="rule"></span></div>
             <div class="err-msg" id="coordErr" style="margin-bottom:6px"></div>
             <div class="actions-row">
               <button class="btn-primary" id="btnSubmit">ثبت دوربین</button>
-              <a class="link-map" id="lnkGmaps" href="https://www.google.com/maps?q=0,0" target="_blank" rel="noopener">
+              <a class="link-map" id="lnkGmaps" href="https://www.google.com/maps" target="_blank" rel="noopener">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 14v5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 19V8a1.5 1.5 0 0 1 1.5-1.5H10"/>
                 </svg>
@@ -490,22 +558,35 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
       </div>
     </section>
 
-    <!-- ══ LIST VIEW ══ -->
+    <!-- ══ نمای فهرست ══ -->
     <section class="view" id="viewList">
       <div class="scroller">
         <div class="view-head">
           <div>
-            <span class="micro">۰۲ — سند‌های ثبت‌شده</span>
+            <span class="micro">۰۲ — سندهای ثبت‌شده</span>
             <h2>فهرست دوربین‌ها</h2>
           </div>
           <span class="cnt mono" id="listCount">۰</span>
         </div>
-        <p class="note">هر کارت شامل نوع دوربین، مختصات و زمان ثبت است. برای تغییر موقعیت از «ویرایش مختصات» استفاده کنید؛ مارکر روی نقشه هم مستقیماً قابل جابه‌جایی است.</p>
+        <p class="note">هر کارت شامل کد، نوع دوربین، مختصات و زمان ثبت است. برای تغییر موقعیت از «ویرایش مختصات» استفاده کنید؛ مارکر روی نقشه هم مستقیماً قابل جابه‌جایی است.</p>
+
+        <div class="listbar hidden" id="listBar">
+          <label class="searchbox">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+            <input id="fSearch" type="search" placeholder="جستجو: عنوان، کد، مختصات، زاویه دید…" autocomplete="off" enterkeyhint="search" aria-label="جستجو در فهرست دوربین‌ها">
+            <button class="clr hidden" id="fSearchClear" type="button" aria-label="پاک کردن جستجو">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </label>
+          <div class="fchips" id="fChips" role="group" aria-label="فیلتر بر اساس نوع دوربین"></div>
+          <div class="fcount" id="fCount" aria-live="polite"></div>
+        </div>
+
         <div id="listBody"></div>
       </div>
     </section>
 
-    <!-- ══ BACKUP VIEW ══ -->
+    <!-- ══ نمای پشتیبان ══ -->
     <section class="view" id="viewBackup">
       <div class="scroller">
         <div class="view-head">
@@ -523,11 +604,11 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 19h16"/></svg>
             </button>
             <button class="btn-wide" id="btnExportCsv">
-              <span>خروجی CSV / متن<small>ستون نوع دوربین — مناسب اکسل و پیام‌رسان‌ها</small></span>
+              <span>خروجی CSV / متن<small>ستون نوع دوربین و کد — مناسب اکسل و پیام‌رسان‌ها</small></span>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M4 10h16M10 5v14"/></svg>
             </button>
             <button class="btn-wide" id="btnImport">
-              <span>بازیابی از فایل JSON<small>جایگزینی داده‌های فعلی با فایل پشتیبان</small></span>
+              <span>بازیابی از فایل JSON<small>انتخاب بین «جایگزینی کامل» و «ادغام بدون تکرار»</small></span>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M4 19h16"/></svg>
             </button>
             <input type="file" id="fileImport" accept="application/json,.json" class="hidden">
@@ -541,6 +622,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           <div class="kv"><span>آخرین ثبت</span><b id="statLast">—</b></div>
           <div class="kv"><span>فضای مصرفی (LocalStorage)</span><b class="mono" id="statSize">۰ KB</b></div>
           <div class="kv"><span>ذخیره‌سازی خودکار</span><b style="color:var(--cyan)">فعال</b></div>
+          <div class="kv"><span>نسخهٔ برنامه</span><b>۰٫۲</b></div>
           <button class="btn-wide danger" id="btnClear" style="margin-top:12px">
             <span>پاک کردن همه دوربین‌ها<small>پس از تأیید، تمام داده‌ها حذف می‌شود</small></span>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>
@@ -552,28 +634,40 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           <div class="docs">
             <h4>ثبت سریع یک دوربین</h4>
             <ol>
-              <li>نقشه را طوری جابه‌جایی کنید که <b>نشانگر وسط صفحه</b> دقیقاً روی محل دوربین بیفتد، یا مستقیماً روی نقشه ضربه بزنید.</li>
-              <li>برای دقت بیشتر، دکمه «ثبت در همین نقطه» را بزنید یا مختصات را دستی وارد/بچسبانید.</li>
-              <li>دکمه آبی «مکان من (GPS)» موقعیت فعلی شما را با نمایش دقت به متر می‌آورد.</li>
-              <li>عنوان، نوع دوربین و زاویه دید را انتخاب و «ثبت دوربین» را بزنید.</li>
+              <li>نقشه را طوری جابه‌جا کنید که <b>نشانگر وسط صفحه</b> دقیقاً روی محل دوربین بیفتد، یا مستقیماً روی نقشه ضربه بزنید.</li>
+              <li>دکمهٔ «ثبت در همین نقطه» مرکز نشانگر را برمی‌دارد؛ یا مختصات را دستی وارد/بچسبانید.</li>
+              <li>دکمهٔ آبی «موقعیت فعلی من (GPS)» موقعیت تازه را با دقت به متر می‌آورد و دایرهٔ خطا را روی نقشه می‌کشد.</li>
+              <li>عنوان، نوع دوربین و زاویه دید را انتخاب و «ثبت دوربین» را بزنید. اگر پین را اشتباه گذاشتید، «پاک‌کردن پین موقت» را بزنید.</li>
             </ol>
-            <h4>سه روش تنظیم موقعیت</h4>
+            <h4>کد دوربین‌ها</h4>
             <ul>
-              <li>ضربه روی نقشه برای جابه‌جایی مارکر موقت</li>
-              <li>کشیدن مارکر (روی نقشه یا مارکرهای ثبت‌شده) با به‌روزرسانی زنده مختصات</li>
-              <li>ورود دستی Lat / Lng یا چسباندن مختصات «عرض،طول» از گوگل‌مپ</li>
+              <li>هر دوربین یک کد ثابت مانند <code>CAM-01</code> می‌گیرد. با حذف یا ویرایش، کدها تغییر نمی‌کنند و شمارهٔ حذف‌شده‌ها دوباره استفاده نمی‌شود.</li>
             </ul>
-            <h4>نصب روی گوشی (PWA)</h4>
+            <h4>جستجو و فیلتر فهرست</h4>
+            <ul>
+              <li>جستجو در عنوان، کد، مختصات، زاویه دید و نوع دوربین؛ چند کلمه با هم (و) جستجو می‌شوند.</li>
+              <li>با چیپ‌های نوع دوربین فهرست را فیلتر کنید؛ شمارندهٔ «۳ از ۱۲» تعداد نتایج را نشان می‌دهد.</li>
+            </ul>
+            <h4>گوهٔ جهت روی نقشه</h4>
+            <ul>
+              <li>دوربین‌هایی که زاویه دید دارند، از زوم حدود ۱۶ به بالا یک گوهٔ کم‌رنگ (یا حلقهٔ ۳۶۰ درجه) نشان می‌دهند. شمال بالای نقشه است.</li>
+            </ul>
+            <h4>بازیابی و ادغام</h4>
+            <ul>
+              <li><b>جایگزینی کامل:</b> همهٔ داده‌های فعلی با فایل جایگزین می‌شود.</li>
+              <li><b>ادغام بدون تکرار:</b> فقط موارد جدید اضافه می‌شود؛ مورد تکراری یعنی هم‌شناسه، یا هم‌عنوان با فاصلهٔ کمتر از ۵ متر.</li>
+            </ul>
+            <h4>نصب روی گوشی</h4>
             <ol>
               <li>سایت را با <b>HTTPS</b> باز کنید.</li>
-              <li>در کروم اندروید: منوی ⋮ ← <b>افزودن به صفحه اصلی</b> (Add to Home Screen).</li>
-              <li>در سافاری آی‌اواس: دکمه اشتراک ← <b>Add to Home Screen</b>.</li>
+              <li>کروم اندروید: منوی ⋮ ← <b>افزودن به صفحه اصلی</b> (Add to Home Screen).</li>
+              <li>سافاری آی‌اواس: دکمهٔ اشتراک ← <b>Add to Home Screen</b>.</li>
             </ol>
             <h4>نکات مهم</h4>
             <ul>
               <li>دریافت GPS فقط روی <code>HTTPS</code> یا <code>localhost</code> کار می‌کند.</li>
-              <li>اگر دقت GPS بدتر از ۲۵ متر باشد، هشدار نارنجی نمایش داده می‌شود (داخل ساختمان یا VPN).</li>
-              <li>داده‌ها فقط در همین مرورگر ذخیره می‌شوند؛ حتماً پیش از تعویض گوشی، خروجی JSON بگیرید.</li>
+              <li>اگر دقت GPS بدتر از ۳۰ متر باشد، هشدار نارنجی و پایش زنده فعال می‌شود (داخل ساختمان یا VPN).</li>
+              <li>داده‌ها فقط در همین مرورگر ذخیره می‌شوند؛ پیش از تعویض گوشی حتماً خروجی JSON بگیرید.</li>
             </ul>
           </div>
         </div>
@@ -581,7 +675,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
     </section>
   </main>
 
-  <!-- ══ tabs ══ -->
+  <!-- ══ تب‌ها ══ -->
   <nav class="tabbar" role="tablist">
     <button class="tab on" data-view="map" role="tab" aria-selected="true">
       <span class="tab-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4-6 2.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/></svg></span>
@@ -599,6 +693,22 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
   </nav>
 </div>
 
+<!-- مودال تأیید (RTL، قابل‌دسترس) -->
+<div class="modal-root hidden" id="modalRoot">
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <div class="modal" id="modalBox" role="alertdialog" aria-modal="true" aria-labelledby="mTitle" aria-describedby="mMsg" dir="rtl">
+    <div class="modal-head">
+      <span class="modal-icon" id="mIcon" aria-hidden="true"></span>
+      <div style="min-width:0;flex:1">
+        <h3 id="mTitle"></h3>
+        <p id="mMsg"></p>
+      </div>
+    </div>
+    <div class="modal-extra hidden" id="mExtra"></div>
+    <div class="modal-actions" id="mActions"></div>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -610,7 +720,14 @@ const $$ = s => Array.from(document.querySelectorAll(s));
 const FA = "۰۱۲۳۴۵۶۷۸۹";
 const fa = n => String(n).replace(/\d/g, d => FA[+d]);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY = "cctv_cameras_v1";
+const toLatinDigits = s => String(s)
+  .replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x06F0)
+  .replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x0660)
+  .replace(/\u066B/g, ".");
+
+const KEY = "cctv_cameras_v1";             // سازگار با نسخهٔ ۰٫۱
+const META_KEY = "cctv_meta_v1";            // شمارندهٔ کدها
+const MIG_KEY = "cctv_cameras_v1_pre02";    // نسخهٔ پشتیبان پیش از مهاجرت به ۰٫۲
 const HOME = { lat: 35.6892, lng: 51.3890, z: 14 }; // تهران — مکان پیش‌فرض
 
 const TYPES = {
@@ -622,54 +739,110 @@ const TYPES = {
   other:{label:"سایر", color:"#9B3A52"}
 };
 const TYPE_KEYS = Object.keys(TYPES);
+const FOV_BEARING = { "شمال":0, "شرق":90, "جنوب":180, "غرب":270 };
 
-/* ── state ─────────────────────────────────────────── */
+/* ── وضعیت ─────────────────────────────────────────── */
 let cameras = [];
 let editingId = null;
-let draft = null;          // {lat,lng}
+let draft = null;          // {lat,lng} — همیشه عدد ساده
 let draftMarker = null;
 let markers = new Map();   // id -> L.marker
+let fovMap = new Map();    // id -> لایهٔ گوهٔ جهت
 let selType = null, selFov = null;
-let lastPos = null;        // last GPS position
+let lastPos = null;        // آخرین خوانش GPS همین نشست
+let fText = "", fType = "all";
 
-/* ── storage ───────────────────────────────────────── */
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+
+/* ── متن: نرمال‌سازی برای جستجو ────────────────────── */
+function normText(s){
+  return toLatinDigits(s == null ? "" : s)
+    .replace(/\u064A/g, "\u06CC").replace(/\u0643/g, "\u06A9")      // ي→ی ك→ک
+    .replace(/[\u200c\u200e\u200f]/g, "")                          // نیم‌فاصله و نشانگرهای جهت
+    .replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+/* ── ذخیره‌سازی ────────────────────────────────────── */
+const validPos = c => !!c && isFinite(c.lat) && isFinite(c.lng) && Math.abs(c.lat) <= 90 && Math.abs(c.lng) <= 180;
+function norm(c){
+  if(!c || typeof c !== "object") return null;
+  const o = {
+    id: String(c.id || uid()),
+    code: typeof c.code === "string" ? c.code.trim() : "",
+    title: String(c.title || "بدون عنوان").slice(0,120),
+    type: TYPE_KEYS.includes(c.type) ? c.type : "other",
+    fov: c.fov ? String(c.fov).slice(0,20) : "",
+    lat: parseFloat(c.lat), lng: parseFloat(c.lng),
+    at: +c.at || Date.now()
+  };
+  if(+c.updatedAt) o.updatedAt = +c.updatedAt;
+  return o;
+}
+function readMeta(){ try{ return JSON.parse(localStorage.getItem(META_KEY)) || {}; }catch(e){ return {}; } }
+function writeMeta(m){ try{ localStorage.setItem(META_KEY, JSON.stringify(m)); }catch(e){} }
+const codeNum = code => { const m = /^CAM-(\d+)$/i.exec(String(code || "").trim()); return m ? +m[1] : 0; };
+const fmtCode = n => "CAM-" + String(n).padStart(2, "0");
+
+/* شناسه‌ها و کدهای یکتا؛ کدِ نداشته‌ها به ترتیب زمان ثبت (قدیمی‌ترین اول) داده می‌شود */
+function ensureIntegrity(list){
+  let changed = false;
+  const ids = new Set();
+  list.forEach(c => { if(!c.id || ids.has(c.id)){ c.id = uid(); changed = true; } ids.add(c.id); });
+  const used = new Set(), missing = [];
+  list.forEach(c => {
+    const n = codeNum(c.code);
+    if(n > 0 && !used.has(n)){
+      used.add(n);
+      const f = fmtCode(n);
+      if(c.code !== f){ c.code = f; changed = true; }
+    } else missing.push(c);
+  });
+  const stored = readMeta().seq || 0;
+  let seq = Math.max(stored, 0, ...used);
+  missing.sort((a,b) => (a.at||0) - (b.at||0)).forEach(c => { seq++; c.code = fmtCode(seq); changed = true; });
+  if(seq !== stored) writeMeta({ seq });
+  return changed;
+}
+function nextCode(){
+  const stored = readMeta().seq || 0;
+  const seq = Math.max(stored, 0, ...cameras.map(c => codeNum(c.code))) + 1;
+  writeMeta({ seq });
+  return fmtCode(seq);
+}
 function load(){
-  try{
-    const raw = localStorage.getItem(KEY);
-    if(!raw) return [];
-    const arr = JSON.parse(raw);
-    return Array.isArray(arr) ? arr.map(norm).filter(c => c && isFinite(c.lat) && isFinite(c.lng)) : [];
-  }catch(e){ return []; }
+  let raw = null;
+  try{ raw = localStorage.getItem(KEY); }catch(e){ return []; }
+  if(!raw) return [];
+  let arr;
+  try{ arr = JSON.parse(raw); }
+  catch(e){ try{ localStorage.setItem(KEY + "_corrupt", raw); }catch(_){} return []; }
+  if(!Array.isArray(arr)) return [];
+  const list = arr.map(norm).filter(validPos);
+  if(ensureIntegrity(list)){   // مهاجرت از ۰٫۱: افزودن کد؛ نسخهٔ اصلی یک‌بار نگه‌داری می‌شود
+    try{
+      if(!localStorage.getItem(MIG_KEY)) localStorage.setItem(MIG_KEY, raw);
+      localStorage.setItem(KEY, JSON.stringify(list));
+    }catch(e){}
+  }
+  return list;
 }
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(cameras)); }
   catch(e){ toast("ذخیره‌سازی ممکن نشد؛ فضای مرورگر پر است."); }
   renderStats();
 }
-function norm(c){
-  if(!c || typeof c !== "object") return null;
-  return {
-    id: String(c.id || (Date.now().toString(36) + Math.random().toString(36).slice(2,8))),
-    title: String(c.title || "بدون عنوان").slice(0,120),
-    type: TYPE_KEYS.includes(c.type) ? c.type : "other",
-    fov: c.fov ? String(c.fov).slice(0,20) : "",
-    lat: +c.lat, lng: +c.lng,
-    at: +c.at || Date.now()
-  };
-}
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
 
-/* ── toast ─────────────────────────────────────────── */
+/* ── Toast ─────────────────────────────────────────── */
 let toastT;
-function toast(msg){
+function toast(msg, ms){
   const t = $("#toast");
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(toastT);
-  toastT = setTimeout(() => t.classList.remove("show"), 2600);
+  toastT = setTimeout(() => t.classList.remove("show"), ms || Math.min(7000, 2300 + msg.length * 38));
 }
 
-/* ── notices ───────────────────────────────────────── */
+/* ── اعلان‌های روی نقشه ────────────────────────────── */
 function notice(id, html, kind, persist){
   let el = document.getElementById("n_"+id);
   if(!el){
@@ -689,31 +862,96 @@ function notice(id, html, kind, persist){
 }
 const dropNotice = id => { const e = document.getElementById("n_"+id); if(e) e.remove(); };
 
-/* ── map ───────────────────────────────────────────── */
+/* ── مودال تأیید درون‌برنامه‌ای ────────────────────── */
+const appEl = $("#app"), modalRoot = $("#modalRoot"), modalBox = $("#modalBox");
+const ICONS = {
+  warn:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.6h.01"/></svg>',
+  trash:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>',
+  imp:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M4 19h16"/></svg>'
+};
+let modalState = null;
+function askModal(o){
+  if(modalState) finishModal(modalState.cancelValue);
+  return new Promise(resolve => {
+    $("#mTitle").textContent = o.title || "";
+    $("#mMsg").textContent = o.message || "";
+    const ex = $("#mExtra");
+    ex.innerHTML = o.extra || "";
+    ex.classList.toggle("hidden", !o.extra);
+    const ic = $("#mIcon");
+    ic.innerHTML = ICONS[o.icon] || ICONS.warn;
+    ic.className = "modal-icon " + (o.tone || "");
+    const box = $("#mActions");
+    box.innerHTML = "";
+    let focusEl = null;
+    o.actions.forEach(a => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "mbtn " + (a.kind || "ghost");
+      b.textContent = a.label;
+      b.addEventListener("click", () => finishModal(a.value));
+      box.appendChild(b);
+      if(a.autofocus) focusEl = b;
+    });
+    modalState = { resolve, cancelValue: o.cancelValue === undefined ? null : o.cancelValue, prev: document.activeElement };
+    modalRoot.classList.remove("hidden");
+    appEl.setAttribute("aria-hidden", "true");
+    try{ appEl.inert = true; }catch(e){}
+    (focusEl || box.querySelector("button")).focus();
+  });
+}
+function finishModal(v){
+  if(!modalState) return;
+  const st = modalState; modalState = null;
+  modalRoot.classList.add("hidden");
+  appEl.removeAttribute("aria-hidden");
+  try{ appEl.inert = false; }catch(e){}
+  try{ if(st.prev && st.prev.focus) st.prev.focus(); }catch(e){}
+  st.resolve(v);
+}
+$("#modalBackdrop").addEventListener("click", () => { if(modalState) finishModal(modalState.cancelValue); });
+document.addEventListener("keydown", e => {
+  if(!modalState) return;
+  if(e.key === "Escape"){ e.preventDefault(); finishModal(modalState.cancelValue); return; }
+  if(e.key === "Tab"){
+    const f = Array.from(modalBox.querySelectorAll("button:not([disabled])"));
+    if(!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if(!modalBox.contains(document.activeElement)){ e.preventDefault(); first.focus(); }
+    else if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  }
+});
+
+/* ── نقشه ──────────────────────────────────────────── */
 const esri = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   { maxZoom:19, maxNativeZoom:19, attribution:"Imagery © Esri, Maxar, Earthstar Geographics" });
 const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
   { maxZoom:19, subdomains:"abc", attribution:"© OpenStreetMap contributors" });
-const labels = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png",
-  { maxZoom:19, subdomains:"abcd", maxNativeZoom:19, attribution:"© CARTO" });
 
 const map = L.map("map", {
-  zoomControl:false, attributionControl:true, preferCanvas:false,
+  zoomControl:false, attributionControl:true,
   center:[HOME.lat, HOME.lng], zoom:HOME.z, zoomSnap:.5
 });
-let curLayer = "street", base = null, errCount = 0;
+// پن‌های اختصاصی: برچسب‌ها همیشه بالای تصویر ماهواره و زیر مارکرها؛ گوهٔ جهت بالای دایرهٔ دقت
+map.createPane("labels"); map.getPane("labels").style.zIndex = 250; map.getPane("labels").style.pointerEvents = "none";
+map.createPane("fov");    map.getPane("fov").style.zIndex = 420;    map.getPane("fov").style.pointerEvents = "none";
 
-function wireErrors(l){
-  l.on("loading", () => { errCount = 0; });
-  l.on("tileerror", () => {
-    errCount++;
-    if(errCount > 5) notice("tile",
-      "<b>بارگذاری کاشی‌های نقشه ممکن نشد.</b> اتصال اینترنت را بررسی کنید؛ فهرست متنی و ویرایشگر مختصات همچنان کار می‌کند.",
-      "warn");
-  });
-  l.on("load", () => { if(errCount <= 5) dropNotice("tile"); });
+// برچسب‌های روشن‌نوشت با هالهٔ تیره؛ روی تصویر ماهواره خواناتر از نسخهٔ light هستند
+const labels = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png",
+  { maxZoom:19, subdomains:"abcd", pane:"labels", attribution:"© CARTO" });
+
+let base = null, curLayer = "street";
+
+function watchTiles(layer, id, html, limit){
+  let errs = 0;
+  layer.on("loading", () => { errs = 0; });
+  layer.on("tileerror", () => { errs++; if(errs > limit) notice(id, html, "warn"); });
+  layer.on("load", () => { if(errs <= limit) dropNotice(id); });
 }
-[esri, osm, labels].forEach(wireErrors);
+watchTiles(osm, "tile", "<b>بارگذاری نقشهٔ خیابان ممکن نشد.</b> اتصال اینترنت را بررسی کنید؛ فهرست متنی و ویرایشگر مختصات همچنان کار می‌کند.", 5);
+watchTiles(esri, "tile", "<b>بارگذاری تصویر ماهواره‌ای ممکن نشد.</b> اتصال اینترنت را بررسی کنید یا به «نقشه خیابان» بروید؛ ثبت و ویرایش مختصات همچنان فعال است.", 5);
+watchTiles(labels, "lbl", "<b>برچسب‌های نقشهٔ ترکیبی (CartoDB) بارگذاری نشد.</b> تصویر ماهواره‌ای دیده می‌شود، اما نام خیابان‌ها نه؛ اتصال را بررسی کنید یا «نقشه خیابان» را انتخاب کنید.", 3);
 
 function setLayer(name){
   curLayer = name;
@@ -721,34 +959,45 @@ function setLayer(name){
   if(base !== next){
     if(base && map.hasLayer(base)) map.removeLayer(base);
     base = next;
-    base.addTo(map);
-  } else if(!map.hasLayer(base)){
-    base.addTo(map);
   }
-  if(map.hasLayer(labels)) map.removeLayer(labels);   // لایهٔ برچسب فقط در حالت ترکیبی
-  if(name === "hybrid") labels.addTo(map);
-  base.setZIndex(1);
-  labels.setZIndex(2);
+  if(!map.hasLayer(base)) base.addTo(map);
+  if(map.hasLayer(labels)) map.removeLayer(labels);
+  dropNotice("tile"); dropNotice("lbl");
+  if(name === "hybrid") labels.addTo(map);     // پن جداگانهٔ labels تضمین می‌کند بالای esri بماند
   $$(".layer-btn").forEach(b => b.classList.toggle("on", b.dataset.layer === name));
 }
-setLayer("street");   // پیش‌فرض: نقشه خیابان کلاسیک OpenStreetMap
+setLayer("street");   // پیش‌فرض: نقشهٔ خیابان کلاسیک OpenStreetMap
 $$(".layer-btn").forEach(b => b.addEventListener("click", () => setLayer(b.dataset.layer)));
 
-/* ── coordinate helpers ────────────────────────────── */
+/* ── ابزار مختصات ──────────────────────────────────── */
 const f6 = v => (isFinite(v) ? (+v).toFixed(6) : "—");
 const coordStr = (lat,lng) => f6(lat) + ", " + f6(lng);
+const num6 = v => +(+v).toFixed(6);
 
 function parseCoordText(txt){
   if(!txt) return null;
-  const s = String(txt).replace(/[،؛]/g, ",").replace(/[\u0660-\u0669]/g, d => String(FA.indexOf(d)))
-                       .replace(/[^\d.,+\-\s]/g, " ");
+  const s = toLatinDigits(txt).replace(/[\u060C\u061B;]/g, ",").replace(/[^\d.,+\-\s]/g, " ");
   const m = s.match(/-?\d{1,3}(?:\.\d+)?/g);
   if(!m || m.length < 2) return null;
   const lat = parseFloat(m[0]), lng = parseFloat(m[1]);
-  if(!isFinite(lat) || !isFinite(lng)) return null;
-  if(Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  if(!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
   return { lat, lng };
 }
+function numFrom(v){
+  const s = toLatinDigits(v).replace(/,/g, ".").replace(/[^\d.\-]/g, "");
+  return (s === "" || s === "-" || s === ".") ? NaN : parseFloat(s);
+}
+function readInputs(){
+  const lat = numFrom($("#inLat").value), lng = numFrom($("#inLng").value);
+  if(!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  return { lat, lng };
+}
+const distM = (a, b) => {
+  const R = 6371008.8, r = Math.PI / 180;
+  const dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r;
+  const h = Math.sin(dLa/2) ** 2 + Math.cos(a.lat*r) * Math.cos(b.lat*r) * Math.sin(dLo/2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+};
 
 function syncCoordUI(){
   const c = draft;
@@ -757,32 +1006,107 @@ function syncCoordUI(){
   $("#headCoord").textContent = txt;
   $("#inLat").value = c ? f6(c.lat) : "";
   $("#inLng").value = c ? f6(c.lng) : "";
-  const href = c ? `https://www.google.com/maps?q=${c.lat},${c.lng}` : "https://www.google.com/maps";
-  $("#lnkGmaps").setAttribute("href", href);
+  $("#clearPin").disabled = !c;
+  const cam = editingId && cameras.find(x => x.id === editingId);
+  $("#headLabel").textContent = cam ? `در حال ویرایش ${cam.code} — برای باز کردن فرم ضربه بزنید` : "مختصات انتخابی — برای باز کردن فرم ضربه بزنید";
+  $("#lnkGmaps").setAttribute("href", c ? `https://www.google.com/maps?q=${c.lat},${c.lng}` : "https://www.google.com/maps");
 }
 
+/* ── نمایش دایرهٔ دقت ─────────────────────────────── */
+let accCircle = null;
+function clearAccuracy(){
+  if(accCircle){ map.removeLayer(accCircle); accCircle = null; }
+  $("#accText").innerHTML = "دقت: ± — متر";
+  $("#accText").classList.remove("bad");
+  dropNotice("acc");
+}
+
+/* ── گوهٔ جهت (FOV) ────────────────────────────────── */
+const fovGroup = L.layerGroup().addTo(map);
+let draftFovLayer = null;
+const FOV_MIN_ZOOM = 16, FOV_PX = 46, FOV_HALF = 32;
+
+function fovBearing(fov){
+  if(!fov) return null;
+  const f = toLatinDigits(fov);
+  if(/360/.test(f)) return "all";
+  return Object.prototype.hasOwnProperty.call(FOV_BEARING, fov) ? FOV_BEARING[fov] : null;
+}
+function destPoint(lat, lng, brg, dist){
+  const R = 6371008.8, d = dist / R, b = brg * Math.PI / 180, la = lat * Math.PI / 180, lo = lng * Math.PI / 180;
+  const la2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b));
+  const lo2 = lo + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(la2));
+  return [la2 * 180 / Math.PI, ((lo2 * 180 / Math.PI + 540) % 360) - 180];
+}
+function fovLayer(lat, lng, fov, color){
+  const b = fovBearing(fov);
+  if(b === null || map.getZoom() < FOV_MIN_ZOOM) return null;
+  const mpp = 156543.03392 * Math.cos(lat * Math.PI / 180) / Math.pow(2, map.getZoom());
+  const r = Math.min(40, Math.max(10, FOV_PX * mpp));         // شعاع بر حسب متر؛ بین ۱۰ تا ۴۰ متر
+  if(b === "all"){
+    return L.circle([lat, lng], { radius:r * .8, pane:"fov", interactive:false, color, weight:1.4, opacity:.75,
+      dashArray:"4 5", fillColor:color, fillOpacity:.10 });
+  }
+  const pts = [[lat, lng]];
+  for(let a = -FOV_HALF; a <= FOV_HALF; a += 8) pts.push(destPoint(lat, lng, b + a, r));
+  pts.push(destPoint(lat, lng, b + FOV_HALF, r));
+  return L.polygon(pts, { pane:"fov", interactive:false, color, weight:1.2, opacity:.8, lineJoin:"round",
+    fillColor:color, fillOpacity:.24 });
+}
+function renderFov(){
+  fovGroup.clearLayers(); fovMap.clear();
+  cameras.forEach(c => {
+    const l = fovLayer(c.lat, c.lng, c.fov, (TYPES[c.type] || TYPES.other).color);
+    if(l){ fovGroup.addLayer(l); fovMap.set(c.id, l); }
+  });
+}
+function renderDraftFov(){
+  if(draftFovLayer){ map.removeLayer(draftFovLayer); draftFovLayer = null; }
+  if(!draft || !selFov) return;
+  const l = fovLayer(draft.lat, draft.lng, selFov, draftColor());
+  if(l){ draftFovLayer = l.addTo(map); }
+}
+map.on("zoomend", () => { renderFov(); renderDraftFov(); });
+
+/* ── پین موقت ──────────────────────────────────────── */
+const draftColor = () => selType ? TYPES[selType].color : "#E4572E";
+const llToDraft = m => { const ll = m.getLatLng(); return { lat:num6(ll.lat), lng:num6(ll.lng) }; };
+
 function setDraft(lat, lng, moveMap){
-  draft = { lat:+lat, lng:+lng };
+  draft = { lat:num6(lat), lng:num6(lng) };
   if(moveMap) map.setView([draft.lat, draft.lng], Math.max(map.getZoom(), 17));
   if(!draftMarker){
-    draftMarker = L.marker([draft.lat, draft.lng], { draggable:true, icon:pinIcon("#E4572E", true), zIndexOffset:1000 })
+    draftMarker = L.marker([draft.lat, draft.lng], { draggable:true, icon:pinIcon(draftColor(), true), zIndexOffset:1000, title:"پین موقت" })
       .addTo(map)
-      .bindPopup(() => popupHTML({ id:"__draft", title:"مکان در حال ثبت", type:"other", fov:"", lat:draft.lat, lng:draft.lng }));
-    draftMarker.on("drag", e => { draft = e.target.getLatLng(); syncCoordUI(); });
-    draftMarker.on("dragend", () => toast("مختصات جدید مارکر اعمال شد."));
+      .bindPopup(() => popupHTML({ id:"__draft", title:"مکان در حال ثبت", fov:selFov || "", lat:draft.lat, lng:draft.lng }));
+    draftMarker.on("dragstart", () => stopWatch());                       // دست کاربر مقدم است؛ پایش GPS متوقف می‌شود
+    draftMarker.on("drag", e => { draft = llToDraft(e.target); syncCoordUI(); renderDraftFov(); });
+    draftMarker.on("dragend", e => { draft = llToDraft(e.target); syncCoordUI(); renderDraftFov(); toast("مختصات جدید مارکر اعمال شد."); });
   } else {
     draftMarker.setLatLng([draft.lat, draft.lng]);
   }
   syncCoordUI();
+  renderDraftFov();
 }
-
 function clearDraft(){
   draft = null;
   if(draftMarker){ map.removeLayer(draftMarker); draftMarker = null; }
+  renderDraftFov();
   syncCoordUI();
 }
+/* لغو پین: در حالت ویرایش یعنی انصراف از ویرایش؛ در غیر این صورت فقط پین و دایرهٔ دقت پاک می‌شود */
+function dismissDraft(){
+  stopWatch();
+  if(editingId){ cancelEdit(); toast("ویرایش لغو شد."); return; }
+  if(!draft && !accCircle) return;
+  clearDraft(); clearAccuracy();
+  toast("پین موقت پاک شد.");
+}
+function reveal(lat, lng){
+  if(!map.getBounds().pad(-.1).contains([lat, lng])) map.setView([lat, lng], Math.max(map.getZoom(), 16));
+}
 
-/* ── markers ───────────────────────────────────────── */
+/* ── مارکرها ───────────────────────────────────────── */
 function pinIcon(color, isDraft){
   return L.divIcon({
     className:"cam-pin",
@@ -798,38 +1122,56 @@ function pinIcon(color, isDraft){
   });
 }
 function popupHTML(c){
+  const draftPin = c.id === "__draft";
   const t = TYPES[c.type] || TYPES.other;
   const g = `https://www.google.com/maps?q=${c.lat},${c.lng}`;
   return `<div dir="rtl">
     <div class="pop-t">${esc(c.title)}</div>
-    <div class="pop-row"><span class="micro">نوع</span><span class="badge"><i style="background:${t.color}"></i>${esc(t.label)}</span></div>
+    <div class="pop-row">
+      ${draftPin ? `<span class="badge draft">پین موقت — ثبت‌نشده</span>`
+                 : `<span class="code-tag mono" dir="ltr">${esc(c.code || "")}</span><span class="badge"><i style="background:${t.color}"></i>${esc(t.label)}</span>`}
+    </div>
     ${c.fov ? `<div class="pop-row"><span class="micro">زاویه دید</span><span>${esc(c.fov)}</span></div>` : ""}
     <div class="pop-coord mono" dir="ltr">${coordStr(c.lat,c.lng)}</div>
     <div class="pop-acts">
-      ${c.id === "__draft" ? "" : `<button data-edit="${c.id}">ویرایش</button>`}
+      ${draftPin ? `<button type="button" data-clearpin="1">لغو پین</button>` : `<button type="button" data-edit="${esc(c.id)}">ویرایش</button>`}
       <a href="${g}" target="_blank" rel="noopener">گوگل‌مپ</a>
     </div>
   </div>`;
 }
+map.on("popupopen", e => {
+  const root = e.popup.getElement();
+  if(!root) return;
+  root.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => { map.closePopup(); startEdit(b.getAttribute("data-edit")); }));
+  root.querySelectorAll("[data-clearpin]").forEach(b => b.addEventListener("click", () => { map.closePopup(); dismissDraft(); }));
+});
 function renderMarkers(){
   markers.forEach(m => map.removeLayer(m));
   markers.clear();
   cameras.forEach(c => {
     const t = TYPES[c.type] || TYPES.other;
-    const m = L.marker([c.lat, c.lng], { draggable:true, icon:pinIcon(t.color) }).addTo(map);
+    const m = L.marker([c.lat, c.lng], { draggable:true, icon:pinIcon(t.color), title:c.code }).addTo(map);
     m.bindPopup(() => popupHTML(c));
-    m.on("dragend", e => {
+    m.on("drag", e => {                         // گوهٔ جهت همراه مارکر می‌آید
       const ll = e.target.getLatLng();
-      c.lat = +ll.lat.toFixed(6); c.lng = +ll.lng.toFixed(6);
-      save(); renderList();
-      toast("مختصات «" + c.title + "» به‌روزرسانی شد.");
+      const old = fovMap.get(c.id);
+      if(old){ fovGroup.removeLayer(old); fovMap.delete(c.id); }
+      const l = fovLayer(ll.lat, ll.lng, c.fov, t.color);
+      if(l){ fovGroup.addLayer(l); fovMap.set(c.id, l); }
+    });
+    m.on("dragend", e => {
+      const p = llToDraft(e.target);
+      c.lat = p.lat; c.lng = p.lng; c.updatedAt = Date.now();
+      if(editingId === c.id) setDraft(p.lat, p.lng);
+      save(); renderList(); renderFov();
+      toast("مختصات «" + c.title + "» (" + c.code + ") به‌روزرسانی شد.");
     });
     markers.set(c.id, m);
   });
+  renderFov();
 }
 
-/* ── ticker / aim ──────────────────────────────────── */
-// خوانش زندهٔ وسط نشانگر — همیشه موقعیت جغرافیایی مرکز نقشه را نشان می‌دهد
+/* ── خوانش مرکز نقشه ───────────────────────────────── */
 function readTicker(){
   const c = map.getCenter();
   $("#tickerVal").textContent = coordStr(c.lat, c.lng);
@@ -837,20 +1179,22 @@ function readTicker(){
 map.on("move zoom", readTicker);
 $("#btnAim").addEventListener("click", e => {
   e.stopPropagation();
+  stopWatch();
   const c = map.getCenter();
-  setDraft(+c.lat.toFixed(6), +c.lng.toFixed(6));
+  setDraft(c.lat, c.lng);
   toast("مختصات وسط نشانگر ثبت شد.");
 });
 map.on("click", e => {
   const t = e.originalEvent && e.originalEvent.target;
   if(t && t.closest && t.closest(".leaflet-popup")) return; // کلیک روی پنجرهٔ بازشده
-  setDraft(+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6));
+  stopWatch();
+  setDraft(e.latlng.lat, e.latlng.lng);
 });
 
-/* ── geolocation: تازه، پر دقت، با پایش زنده و دایرهٔ دقت ── */
+/* ── مکان‌یابی: تازه، پردقت، با پایش زنده و دایرهٔ دقت ── */
 const GPS_OPTS = { enableHighAccuracy:true, timeout:15000, maximumAge:0 };
-const ACC_GOOD = 30;            // زیر این مقدار دقت «قابل قبول» است
-let watchId = null, watchTimer = null, accCircle = null;
+const ACC_GOOD = 30;
+let watchId = null, watchTimer = null;
 
 function gpsMsg(code){
   return ({
@@ -859,9 +1203,7 @@ function gpsMsg(code){
     3:"دریافت موقعیت بیش از ۱۵ ثانیه طول کشید. به فضای باز با دید آسمان بروید و دوباره تلاش کنید."
   })[code] || "خطای ناشناخته در دریافت موقعیت؛ مطمئن شوید صفحه با HTTPS باز شده و GPS دستگاه روشن است.";
 }
-function gpsBusy(on){
-  [$("#btnGps"), $("#btnGpsTop")].forEach(b => { if(b) b.classList.toggle("busy", !!on); });
-}
+function gpsBusy(on){ [$("#btnGps"), $("#btnGpsTop")].forEach(b => { if(b) b.classList.toggle("busy", !!on); }); }
 function stopWatch(){
   if(watchId !== null && navigator.geolocation){
     try{ navigator.geolocation.clearWatch(watchId); }catch(e){}
@@ -875,20 +1217,19 @@ function drawAccuracy(lat, lng, acc){
   if(!isFinite(acc)) return;
   const r = Math.max(+acc, 1);
   if(!accCircle){
-    accCircle = L.circle([lat, lng], {
-      radius:r, color:"#0F8B8D", weight:1.5, opacity:.85,
-      fillColor:"#0F8B8D", fillOpacity:.10, dashArray:"7 7", interactive:false
-    }).addTo(map);
-  } else {
-    accCircle.setLatLng([lat, lng]);
-    accCircle.setRadius(r);
-  }
+    accCircle = L.circle([lat, lng], { radius:r, color:"#0F8B8D", weight:1.5, opacity:.85,
+      fillColor:"#0F8B8D", fillOpacity:.10, dashArray:"7 7", interactive:false }).addTo(map);
+  } else { accCircle.setLatLng([lat, lng]); accCircle.setRadius(r); }
 }
 function applyFix(pos, moveMap){
   const { latitude:lat, longitude:lng, accuracy } = pos.coords;
-  lastPos = { lat:+lat.toFixed(6), lng:+lng.toFixed(6), acc:accuracy };
-  setDraft(+lat.toFixed(6), +lng.toFixed(6), moveMap);
+  lastPos = { lat:num6(lat), lng:num6(lng), acc:accuracy, t:Date.now() };
+  setDraft(lat, lng, false);
   drawAccuracy(lat, lng, accuracy);
+  if(moveMap){
+    if(isFinite(accuracy) && accuracy > 40) map.fitBounds(accCircle.getBounds().pad(.25), { maxZoom:18 });
+    else map.setView([lastPos.lat, lastPos.lng], Math.max(map.getZoom(), 17));
+  }
   const accEl = $("#accText");
   if(isFinite(accuracy)){
     const m = fa(Math.round(accuracy));
@@ -896,33 +1237,26 @@ function applyFix(pos, moveMap){
     accEl.classList.toggle("bad", accuracy > ACC_GOOD);
     if(accuracy > ACC_GOOD){
       notice("acc", `<b>دقت ناکافی: ± ${m} متر.</b> برای دقت بهتر به فضای باز بروید، GPS دستگاه را روشن کنید و VPN را ببندید.`, "warn");
-      notice("watch", "<b>پایش زندهٔ GPS فعال است…</b> تا رسیدن دقت به زیر ۳۰ متر، موقعیت به‌روزرسانی می‌شود.", "warn");
-    } else {
-      dropNotice("acc");
-      dropNotice("watch");
-    }
+      if(watchId !== null) notice("watch", "<b>پایش زندهٔ GPS فعال است…</b> تا رسیدن دقت به زیر ۳۰ متر، موقعیت به‌روزرسانی می‌شود. با کشیدن پین یا ضربه روی نقشه، پایش متوقف می‌شود.", "warn");
+    } else { dropNotice("acc"); dropNotice("watch"); }
   }
   dropNotice("gps");
 }
-/* حالت پایش زنده: وقتی اولین خوانش دقیق نباشد، تا رسیدن به دقت کافی ادامه می‌دهد */
 function startWatch(){
   if(!navigator.geolocation || watchId !== null) return;
   gpsBusy(true);
   try{
     watchId = navigator.geolocation.watchPosition(pos => {
       const a = pos.coords.accuracy;
+      applyFix(pos, false);   // در پایش، نقشه جابه‌جا نمی‌شود تا دست کاربر نپرد
       if(isFinite(a) && a <= ACC_GOOD){
-        applyFix(pos, false);
         stopWatch();
-        dropNotice("acc");
         toast("دقت کافی شد — ± " + fa(Math.round(a)) + " متر");
-      } else {
-        applyFix(pos, false);   // در پایش، نقشه جابه‌جا نمی‌شود تا دست کاربر نپرد
       }
     }, () => { stopWatch(); }, GPS_OPTS);
     if(watchTimer) clearTimeout(watchTimer);
-    watchTimer = setTimeout(() => { stopWatch(); dropNotice("acc"); }, 30000);
-  }catch(e){ watchId = null; }
+    watchTimer = setTimeout(() => { stopWatch(); }, 30000);
+  }catch(e){ watchId = null; gpsBusy(false); }
 }
 function getGPS(){
   if(!navigator.geolocation){
@@ -931,21 +1265,18 @@ function getGPS(){
   }
   stopWatch();
   gpsBusy(true);
-  dropNotice("gps");          // راهنمای اولیه کنار می‌رود تا فضا برای پیام‌های GPS باز شود
+  dropNotice("gps");
   $("#gpsErr").classList.remove("show");
   if(!window.isSecureContext){
     notice("gps","<b>صفحه با HTTPS باز نشده است.</b> دریافت موقعیت در موبایل فقط روی HTTPS یا localhost کار می‌کند؛ آدرس را با https:// باز کنید.","err");
   }
   navigator.geolocation.getCurrentPosition(pos => {
     gpsBusy(false);
+    const poor = isFinite(pos.coords.accuracy) && pos.coords.accuracy > ACC_GOOD;
+    if(poor) startWatch();
     applyFix(pos, true);
-    if(isFinite(pos.coords.accuracy) && pos.coords.accuracy > ACC_GOOD){
-      startWatch();
-      toast("دقت ± " + fa(Math.round(pos.coords.accuracy)) + " متر — در حال بهبود…");
-    } else {
-      stopWatch();
-      toast("موقعیت دریافت شد — دقت ± " + fa(Math.round(pos.coords.accuracy)) + " متر");
-    }
+    toast(poor ? "دقت ± " + fa(Math.round(pos.coords.accuracy)) + " متر — در حال بهبود…"
+               : "موقعیت دریافت شد — دقت ± " + fa(Math.round(pos.coords.accuracy)) + " متر");
   }, err => {
     gpsBusy(false);
     stopWatch();
@@ -957,73 +1288,82 @@ function getGPS(){
 }
 $("#btnGps").addEventListener("click", getGPS);
 $("#btnGpsTop").addEventListener("click", getGPS);
+/* فقط وقتی در همین نشست GPS واقعاً دریافت شده به آن می‌پرد؛ وگرنه مکان پیش‌فرض را روشن اعلام می‌کند */
 $("#btnHome").addEventListener("click", () => {
-  if(lastPos) map.setView([lastPos.lat, lastPos.lng], Math.max(map.getZoom(), 17));
-  else { map.setView([HOME.lat, HOME.lng], HOME.z); toast("مکان پیش‌فرض: تهران"); }
+  if(lastPos){
+    map.setView([lastPos.lat, lastPos.lng], Math.max(map.getZoom(), 17));
+    const mins = Math.round((Date.now() - lastPos.t) / 60000);
+    toast(mins >= 5 ? `این آخرین موقعیت GPS مربوط به ${fa(mins)} دقیقه پیش است؛ برای مکان تازه دکمهٔ GPS را بزنید.`
+                    : "رفتن به آخرین موقعیت GPS — دقت ± " + fa(Math.round(lastPos.acc || 0)) + " متر");
+  } else {
+    map.setView([HOME.lat, HOME.lng], HOME.z);
+    toast("هنوز موقعیت GPS دریافت نشده؛ نقشه روی مکان پیش‌فرض (تهران) رفت. برای مکان واقعی، دکمهٔ آبی GPS را بزنید.");
+  }
 });
 $("#btnZin").addEventListener("click", () => map.zoomIn());
 $("#btnZout").addEventListener("click", () => map.zoomOut());
 
-/* ── sheet ─────────────────────────────────────────── */
+/* ── برگهٔ پایین ───────────────────────────────────── */
 const sheet = $("#sheet"), viewMap = $("#viewMap");
 function openSheet(open){
   sheet.classList.toggle("open", open);
   viewMap.classList.toggle("sheet-open", open);
   $("#sheetHead").setAttribute("aria-expanded", open ? "true" : "false");
-  if(open) setTimeout(() => { $("#inTitle").focus({preventScroll:true}); }, 260);
+  // روی موبایل فوکوس خودکار کیبورد را باز می‌کند و فرم را می‌پوشاند؛ فقط روی دسکتاپ
+  if(open && !window.matchMedia("(pointer:coarse)").matches) setTimeout(() => { $("#inTitle").focus({preventScroll:true}); }, 260);
 }
 function toggleSheet(){ openSheet(!sheet.classList.contains("open")); }
 $("#sheetHead").addEventListener("click", toggleSheet);
 $("#sheetHead").addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggleSheet(); } });
 $("#sheetCta").addEventListener("click", e => { e.stopPropagation(); openSheet(true); });
 
-/* ── inputs ────────────────────────────────────────── */
-function readInputs(){
-  const lat = parseFloat(String($("#inLat").value).replace(/[^\d.\-]/g,""));
-  const lng = parseFloat(String($("#inLng").value).replace(/[^\d.\-]/g,""));
-  if(!isFinite(lat) || !isFinite(lng)) return null;
-  if(Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
-  return { lat, lng };
-}
+/* ── ورودی‌ها ──────────────────────────────────────── */
 function pushInputs(){
   const c = readInputs();
-  if(c) setDraft(c.lat, c.lng);
-  else { syncCoordUI(); }
+  if(c){ setDraft(c.lat, c.lng); reveal(draft.lat, draft.lng); }
+  else syncCoordUI();
 }
 ["inLat","inLng"].forEach(id => {
   const el = document.getElementById(id);
   el.addEventListener("input", () => {
+    stopWatch();
     const c = readInputs();
     if(c){
-      draft = { lat:c.lat, lng:c.lng };
+      draft = { lat:num6(c.lat), lng:num6(c.lng) };
       if(!draftMarker) setDraft(c.lat, c.lng);
-      else draftMarker.setLatLng([c.lat, c.lng]);
-      $("#coordText").textContent = coordStr(c.lat, c.lng);
-      $("#headCoord").textContent = coordStr(c.lat, c.lng);
-      $("#lnkGmaps").setAttribute("href", `https://www.google.com/maps?q=${c.lat},${c.lng}`);
+      else draftMarker.setLatLng([draft.lat, draft.lng]);
+      renderDraftFov();
+      $("#coordText").textContent = coordStr(draft.lat, draft.lng);
+      $("#headCoord").textContent = coordStr(draft.lat, draft.lng);
+      $("#clearPin").disabled = false;
+      $("#lnkGmaps").setAttribute("href", `https://www.google.com/maps?q=${draft.lat},${draft.lng}`);
     }
   });
   el.addEventListener("blur", pushInputs);
+  el.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); el.blur(); } });
 });
-$("#inPaste").addEventListener("input", () => {
-  const c = parseCoordText($("#inPaste").value);
-  if(c) setDraft(c.lat, c.lng);
-});
+function applyPasted(txt){
+  const c = parseCoordText(txt);
+  if(!c) return false;
+  stopWatch();
+  setDraft(c.lat, c.lng);
+  reveal(draft.lat, draft.lng);
+  return true;
+}
+$("#inPaste").addEventListener("input", () => { applyPasted($("#inPaste").value); });
 $("#btnPaste").addEventListener("click", async () => {
   const field = $("#inPaste").value.trim();
   if(field){
-    const c = parseCoordText(field);
-    if(c){ setDraft(c.lat, c.lng); toast("مختصات چسبانده شد."); }
-    else toast("معتبر نیست. قالب درست: عرض , طول مثلاً 35.689200,51.389000");
+    if(applyPasted(field)) toast("مختصات چسبانده شد.");
+    else toast("معتبر نیست. قالب درست: عرض , طول — مثلاً 35.689200, 51.389000");
     return;
   }
   try{
     const txt = await navigator.clipboard.readText();
-    const c = parseCoordText(txt);
-    if(c){ setDraft(c.lat, c.lng); $("#inPaste").value = txt.trim(); toast("از کلیپ‌بورد چسبانده شد."); }
+    if(applyPasted(txt)){ $("#inPaste").value = txt.trim(); toast("از کلیپ‌بورد چسبانده شد."); }
     else toast("محتوای کلیپ‌بورد مختصات معتبر نبود.");
   }catch(e){
-    toast("دسترسی به کلیپ‌بورد ممکن نشد؛ مختصات را دستی وارد کنید.");
+    toast("دسترسی به کلیپ‌بورد ممکن نشد؛ مختصات را در کادر بچسبانید.");
   }
 });
 $("#copyCoord").addEventListener("click", () => {
@@ -1031,6 +1371,7 @@ $("#copyCoord").addEventListener("click", () => {
   if(!c){ toast("مختصاتی برای کپی وجود ندارد."); return; }
   copy(coordStr(c.lat, c.lng));
 });
+$("#clearPin").addEventListener("click", dismissDraft);
 function copy(text){
   const done = () => toast("کپی شد: " + text);
   if(navigator.clipboard && window.isSecureContext){
@@ -1046,16 +1387,19 @@ function fallbackCopy(text, cb){
   document.body.removeChild(ta);
 }
 
-/* chips */
+/* چیپ‌های فرم */
 $$("#typeChips .chip").forEach(ch => ch.addEventListener("click", () => {
   selType = ch.dataset.type;
   $$("#typeChips .chip").forEach(c => c.classList.toggle("on", c === ch));
   $("#typeErr").classList.remove("show");
+  if(draftMarker) draftMarker.setIcon(pinIcon(draftColor(), true));
+  renderDraftFov();
 }));
 $$("#fovChips .chip").forEach(ch => ch.addEventListener("click", () => {
   const on = ch.classList.contains("on");
   $$("#fovChips .chip").forEach(c => c.classList.remove("on"));
   if(!on){ ch.classList.add("on"); selFov = ch.dataset.fov; } else selFov = null;
+  renderDraftFov();
 }));
 
 function resetForm(keepCoords){
@@ -1065,22 +1409,26 @@ function resetForm(keepCoords){
   $("#typeErr").classList.remove("show");
   $("#coordErr").classList.remove("show");
   $("#inPaste").value = "";
-  if(!keepCoords) clearDraft();
+  if(!keepCoords){ clearDraft(); clearAccuracy(); }
+  else { if(draftMarker) draftMarker.setIcon(pinIcon(draftColor(), true)); renderDraftFov(); }
 }
 function startEdit(id){
   const c = cameras.find(x => x.id === id);
   if(!c) return;
+  stopWatch();
+  switchView("map");
   editingId = id;
-  setDraft(c.lat, c.lng, true);
-  $("#inTitle").value = c.title;
   selType = c.type; selFov = c.fov || null;
+  setDraft(c.lat, c.lng, true);
+  if(draftMarker) draftMarker.setIcon(pinIcon(draftColor(), true));
+  $("#inTitle").value = c.title;
   $$("#typeChips .chip").forEach(ch => ch.classList.toggle("on", ch.dataset.type === c.type));
   $$("#fovChips .chip").forEach(ch => ch.classList.toggle("on", !!c.fov && ch.dataset.fov === c.fov));
   $("#btnSubmit").textContent = "به‌روزرسانی دوربین";
   $("#btnCancelEdit").classList.remove("hidden");
-  switchView("map");
+  syncCoordUI();
   openSheet(true);
-  toast("حالت ویرایش فعال شد.");
+  toast("ویرایش " + c.code + " فعال شد.");
 }
 function cancelEdit(){
   editingId = null;
@@ -1088,42 +1436,89 @@ function cancelEdit(){
   $("#btnCancelEdit").classList.add("hidden");
   resetForm(false);
 }
-$("#btnCancelEdit").addEventListener("click", cancelEdit);
+$("#btnCancelEdit").addEventListener("click", () => { cancelEdit(); openSheet(false); });
 
 $("#btnSubmit").addEventListener("click", () => {
   const c = readInputs();
   if(!c){
-    $("#coordErr").textContent = "مختصات معتبر نیست. عرض باید بین ۹۰− تا ۹۰+ و طول بین ۱۸۰− تا ۱۸۰+ باشد.";
+    const empty = !$("#inLat").value.trim() && !$("#inLng").value.trim();
+    $("#coordErr").textContent = empty
+      ? "هنوز مختصاتی انتخاب نشده؛ روی نقشه ضربه بزنید، «ثبت در همین نقطه» را بزنید یا مختصات را وارد کنید."
+      : "مختصات معتبر نیست. عرض باید بین ۹۰− تا ۹۰+ و طول بین ۱۸۰− تا ۱۸۰+ باشد.";
     $("#coordErr").classList.add("show");
     return;
   }
   $("#coordErr").classList.remove("show");
   if(!selType){ $("#typeErr").classList.add("show"); $("#typeChips").scrollIntoView({behavior:"smooth", block:"center"}); return; }
 
+  stopWatch();
   const title = $("#inTitle").value.trim() || "بدون عنوان";
+  let code = "";
   if(editingId){
     const c0 = cameras.find(x => x.id === editingId);
-    if(c0){ c0.title = title; c0.type = selType; c0.fov = selFov || ""; c0.lat = c.lat; c0.lng = c.lng; c0.at = Date.now(); }
-    toast("دوربین به‌روزرسانی شد.");
+    if(c0){
+      // زمان ثبت اولیه (at) حفظ می‌شود؛ فقط updatedAt تازه می‌شود
+      c0.title = title; c0.type = selType; c0.fov = selFov || "";
+      c0.lat = num6(c.lat); c0.lng = num6(c.lng);
+      c0.updatedAt = Date.now();
+      code = c0.code;
+    }
+    toast("دوربین " + code + " به‌روزرسانی شد.");
     cancelEdit();
   } else {
-    cameras.unshift({ id:uid(), title, type:selType, fov:selFov || "", lat:+c.lat.toFixed(6), lng:+c.lng.toFixed(6), at:Date.now() });
-    toast("ثبت شد — دوربین به فهرست اضافه شد.");
-    resetForm(true);
+    code = nextCode();
+    cameras.unshift({ id:uid(), code, title, type:selType, fov:selFov || "", lat:num6(c.lat), lng:num6(c.lng), at:Date.now() });
+    toast("ثبت شد — کد دوربین: " + code);
+    resetForm(false);       // پین موقت پاک می‌شود تا روی مارکر ثبت‌شده نیفتد
   }
   save(); renderMarkers(); renderList();
   openSheet(false);
 });
 
-/* ── list ──────────────────────────────────────────── */
+/* ── فهرست، جستجو و فیلتر ──────────────────────────── */
 function fmtDate(ts){
   try{ return new Date(ts).toLocaleString("fa-IR", { year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" }); }
   catch(e){ return new Date(ts).toLocaleString(); }
 }
+function textMatch(c){
+  if(!fText) return true;
+  const hay = normText([c.title, c.fov, c.code, (TYPES[c.type] || TYPES.other).label,
+    coordStr(c.lat, c.lng), (+c.lat).toFixed(6), (+c.lng).toFixed(6)].join(" | "));
+  return fText.split(" ").every(w => hay.includes(w));
+}
+const typeMatch = c => fType === "all" || c.type === fType;
+
+function buildFilterChips(){
+  const box = $("#fChips");
+  const items = [["all","همه"]].concat(TYPE_KEYS.map(k => [k, TYPES[k].label]));
+  box.innerHTML = items.map(([k,l]) =>
+    `<button type="button" class="fchip${k === "all" ? " on" : ""}" data-ftype="${k}" aria-pressed="${k === "all"}">${esc(l)}<span class="n mono">۰</span></button>`).join("");
+}
+function updateFilterChips(){
+  const pool = cameras.filter(textMatch);            // شمارنده‌ها بر اساس متن جستجو
+  $$("#fChips .fchip").forEach(ch => {
+    const k = ch.dataset.ftype;
+    const n = k === "all" ? pool.length : pool.filter(c => c.type === k).length;
+    ch.querySelector(".n").textContent = fa(n);
+    ch.classList.toggle("on", k === fType);
+    ch.classList.toggle("zero", n === 0);
+    ch.setAttribute("aria-pressed", k === fType ? "true" : "false");
+  });
+}
 function renderList(){
   const box = $("#listBody");
-  $("#listCount").textContent = fa(cameras.length);
-  if(!cameras.length){
+  const total = cameras.length;
+  const items = cameras.filter(c => typeMatch(c) && textMatch(c));
+  const filtered = !!fText || fType !== "all";
+  $("#listCount").textContent = filtered ? `${fa(items.length)} از ${fa(total)}` : fa(total);
+  $("#listBar").classList.toggle("hidden", total === 0);
+  $("#fSearchClear").classList.toggle("hidden", !$("#fSearch").value);
+  updateFilterChips();
+  $("#fCount").innerHTML = filtered
+    ? `نمایش <b>${fa(items.length)} از ${fa(total)}</b> دوربین`
+    : `<b>${fa(total)}</b> دوربین ثبت‌شده`;
+
+  if(!total){
     box.innerHTML = `<div class="empty">
       <svg width="54" height="54" viewBox="0 0 34 34" aria-hidden="true" style="opacity:.55">
         <circle cx="17" cy="17" r="13" fill="none" stroke="#1C1A17" stroke-width="2"/>
@@ -1132,21 +1527,31 @@ function renderList(){
       </svg>
       <h3>هنوز دوربینی ثبت نشده</h3>
       <p>به تب «نقشه» بروید، نشانگر را روی محل دوربین بگذارید و فرم کوتاه را پر کنید.</p>
-      <button class="btn-primary" style="margin-top:14px" data-goto="map">شروع ثبت</button>
+      <button class="btn-primary" data-goto="map">شروع ثبت</button>
     </div>`;
     return;
   }
-  box.innerHTML = cameras.map(c => {
+  if(!items.length){
+    box.innerHTML = `<div class="empty">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6F6A60" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/><path d="M8.5 11h5" /></svg>
+      <h3>نتیجه‌ای پیدا نشد</h3>
+      <p>هیچ دوربینی با این جستجو و فیلتر نمی‌خواند.</p>
+      <button class="btn-primary" data-reset-filter="1">پاک کردن جستجو و فیلتر</button>
+    </div>`;
+    return;
+  }
+  box.innerHTML = items.map(c => {
     const t = TYPES[c.type] || TYPES.other;
-    const g = `https://www.google.com/maps?q=${c.lat},${c.lng}`;
-    return `<article class="slip" data-id="${c.id}">
+    const times = "ثبت: " + esc(fmtDate(c.at)) + (c.updatedAt ? " · آخرین ویرایش: " + esc(fmtDate(c.updatedAt)) : "");
+    return `<article class="slip" data-id="${esc(c.id)}">
       <div class="slip-top">
+        <span class="code-tag mono" dir="ltr">${esc(c.code || "")}</span>
         <span class="badge"><i style="background:${t.color}"></i>${esc(t.label)}</span>
-        <span class="slip-time mono">${esc(fmtDate(c.at))}</span>
       </div>
       <h3 class="slip-title">${esc(c.title)}</h3>
       ${c.fov ? `<div class="slip-meta">زاویه دید: ${esc(c.fov)}</div>` : ""}
       <div class="slip-coord mono" dir="ltr">${coordStr(c.lat,c.lng)}</div>
+      <div class="slip-times">${times}</div>
       <div class="slip-acts">
         <button class="act primary" data-act="show">نمایش روی نقشه</button>
         <button class="act" data-act="edit">ویرایش مختصات</button>
@@ -1157,9 +1562,27 @@ function renderList(){
     </article>`;
   }).join("");
 }
-$("#listBody").addEventListener("click", e => {
+function resetFilters(){
+  fText = ""; fType = "all";
+  $("#fSearch").value = "";
+  renderList();
+}
+$("#fSearch").addEventListener("input", e => {
+  fText = normText(e.target.value).split(" ").map(w => w.replace(/^[,\u060C]+|[,\u060C]+$/g, "")).filter(Boolean).join(" ");
+  renderList();
+});
+$("#fSearchClear").addEventListener("click", () => { $("#fSearch").value = ""; fText = ""; renderList(); $("#fSearch").focus(); });
+$("#fChips").addEventListener("click", e => {
+  const b = e.target.closest("[data-ftype]");
+  if(!b) return;
+  fType = b.dataset.ftype;
+  renderList();
+});
+
+$("#listBody").addEventListener("click", async e => {
   const go = e.target.closest("[data-goto]");
   if(go){ switchView(go.dataset.goto); return; }
+  if(e.target.closest("[data-reset-filter]")){ resetFilters(); return; }
   const btn = e.target.closest("[data-act]");
   if(!btn) return;
   const card = btn.closest(".slip");
@@ -1176,20 +1599,23 @@ $("#listBody").addEventListener("click", e => {
   else if(act === "gmaps") window.open(`https://www.google.com/maps?q=${c.lat},${c.lng}`, "_blank", "noopener");
   else if(act === "copy") copy(coordStr(c.lat, c.lng));
   else if(act === "del"){
-    if(confirm(`دوربین «${c.title}» حذف شود؟ این عمل قابل بازگشت نیست.`)){
-      cameras = cameras.filter(x => x.id !== id);
-      save(); renderMarkers(); renderList();
-      if(editingId === id) cancelEdit();
-      toast("حذف شد.");
-    }
+    const t = TYPES[c.type] || TYPES.other;
+    const ok = await askModal({
+      icon:"trash", tone:"danger", title:"حذف دوربین",
+      message:`دوربین «${c.title}» برای همیشه حذف شود؟ این عمل قابل بازگشت نیست.`,
+      extra:`<div class="row"><span class="code-tag mono" dir="ltr">${esc(c.code || "")}</span><span class="badge"><i style="background:${t.color}"></i>${esc(t.label)}</span></div><div class="xcoord mono">${coordStr(c.lat,c.lng)}</div>`,
+      actions:[{label:"بله، حذف شود", value:true, kind:"danger"}, {label:"انصراف", value:false, kind:"ghost", autofocus:true}],
+      cancelValue:false
+    });
+    if(!ok) return;
+    cameras = cameras.filter(x => x.id !== id);
+    if(editingId === id) cancelEdit();
+    save(); renderMarkers(); renderList();
+    toast("حذف شد.");
   }
 });
-document.addEventListener("click", e => {
-  const b = e.target.closest("[data-edit]");
-  if(b) startEdit(b.getAttribute("data-edit"));
-});
 
-/* ── backup ────────────────────────────────────────── */
+/* ── پشتیبان‌گیری و بازیابی ────────────────────────── */
 function download(name, mime, content){
   const blob = new Blob([content], { type:mime });
   const url = URL.createObjectURL(blob);
@@ -1202,49 +1628,105 @@ const stamp = () => new Date().toISOString().slice(0,10);
 $("#btnExportJson").addEventListener("click", () => {
   if(!cameras.length){ toast("داده‌ای برای خروجی گرفتن وجود ندارد."); return; }
   download(`cctv-backup-${stamp()}.json`, "application/json;charset=utf-8",
-    JSON.stringify({ app:"دفتر دوربین محله", version:1, exported:new Date().toISOString(), cameras }, null, 2));
+    JSON.stringify({ app:"دفتر دوربین محله", version:2, appVersion:"0.2", exported:new Date().toISOString(), cameras }, null, 2));
   toast("فایل JSON ذخیره شد.");
 });
 $("#btnExportCsv").addEventListener("click", () => {
   if(!cameras.length){ toast("داده‌ای برای خروجی گرفتن وجود ندارد."); return; }
-  const q = v => `"${String(v).replace(/"/g,'""')}"`;
-  const head = ["عنوان","cameraType","نوع دوربین","زاویه دید","عرض جغرافیایی","طول جغرافیایی","تاریخ ثبت"];
-  const rows = cameras.map(c => [q(c.title), q(c.type), q((TYPES[c.type]||TYPES.other).label), q(c.fov||""),
-    (+c.lat).toFixed(6), (+c.lng).toFixed(6), q(fmtDate(c.at))].join(","));
+  // پیشوند ' جلوی فرمول‌نویسی در اکسل (= + - @) را می‌گیرد
+  const q = v => { let s = String(v); if(/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const head = ["code","عنوان","cameraType","نوع دوربین","زاویه دید","عرض جغرافیایی","طول جغرافیایی","تاریخ ثبت","آخرین ویرایش"];
+  const rows = cameras.map(c => [q(c.code || ""), q(c.title), q(c.type), q((TYPES[c.type]||TYPES.other).label), q(c.fov || ""),
+    (+c.lat).toFixed(6), (+c.lng).toFixed(6), q(fmtDate(c.at)), q(c.updatedAt ? fmtDate(c.updatedAt) : "")].join(","));
   download(`cctv-${stamp()}.csv`, "text/csv;charset=utf-8", "\uFEFF" + head.map(q).join(",") + "\r\n" + rows.join("\r\n"));
   toast("فایل CSV ذخیره شد.");
 });
+
+/* ادغام بدون تکرار: هم‌شناسه، یا هم‌عنوان با فاصلهٔ کمتر از ۵ متر */
+function isDup(a, b){
+  if(a.id === b.id) return true;
+  return normText(a.title) === normText(b.title) && distM(a, b) <= 5;
+}
+function mergeLists(baseList, incoming){
+  const out = baseList.slice(), fresh = [];
+  let dups = 0;
+  incoming.forEach(it => {
+    if(out.some(x => isDup(x, it))) dups++;
+    else { out.push(it); fresh.push(it); }
+  });
+  return { out, fresh, dups };
+}
+function parseBackup(text){
+  const data = JSON.parse(text);
+  const arr = Array.isArray(data) ? data : (data && Array.isArray(data.cameras) ? data.cameras : null);
+  if(!arr) throw new Error("bad");
+  const items = arr.map(norm).filter(validPos);
+  if(!items.length) throw new Error("empty");
+  return { items, invalid: arr.length - items.length };
+}
+async function runImport(parsed){
+  const { items, invalid } = parsed;
+  const plan = mergeLists(cameras, items);
+  const choice = await askModal({
+    icon:"imp", tone:"info", title:"بازیابی از فایل پشتیبان",
+    message:`${fa(items.length)} دوربین در فایل پیدا شد` + (invalid ? ` (${fa(invalid)} رکورد نامعتبر نادیده گرفته شد)` : "") +
+      `. اکنون ${fa(cameras.length)} دوربین در برنامه ثبت است. روش بازیابی را انتخاب کنید:`,
+    extra:`<ul>
+      <li><b>ادغام بدون تکرار:</b> ${fa(plan.fresh.length)} مورد جدید اضافه می‌شود و ${fa(plan.dups)} مورد تکراری نادیده گرفته می‌شود. داده‌های فعلی دست‌نخورده می‌ماند.</li>
+      <li><b>جایگزینی کامل:</b> هر ${fa(cameras.length)} دوربین فعلی حذف و با ${fa(items.length)} دوربین فایل جایگزین می‌شود.</li>
+    </ul><div class="micro" style="margin-top:6px">تکراری = هم‌شناسه، یا هم‌عنوان با فاصلهٔ کمتر از ۵ متر.</div>`,
+    actions:[
+      {label:"ادغام بدون تکرار (پیشنهادی)", value:"merge", kind:"primary", autofocus:true},
+      {label:"جایگزینی کامل", value:"replace", kind:"danger"},
+      {label:"انصراف", value:null, kind:"ghost"}
+    ],
+    cancelValue:null
+  });
+  if(!choice) return;
+  if(choice === "replace"){
+    cameras = items.slice();
+    ensureIntegrity(cameras);
+    toast(`${fa(cameras.length)} دوربین جایگزین شد.`);
+  } else {
+    if(!plan.fresh.length){ toast("همهٔ موارد فایل تکراری بود؛ چیزی اضافه نشد."); return; }
+    cameras = plan.out;
+    ensureIntegrity(cameras);                       // کدهای تکراری اصلاح می‌شود؛ کدهای فعلی ثابت می‌ماند
+    cameras.sort((a,b) => (b.at || 0) - (a.at || 0));
+    toast(`${fa(plan.fresh.length)} مورد جدید ادغام شد؛ ${fa(plan.dups)} مورد تکراری نادیده گرفته شد.`);
+  }
+  if(editingId && !cameras.some(c => c.id === editingId)) cancelEdit();
+  save(); renderMarkers(); renderList();
+  switchView("list");
+}
 $("#btnImport").addEventListener("click", () => $("#fileImport").click());
 $("#fileImport").addEventListener("change", e => {
-  const f = e.target.files && e.target.files[0];
+  const input = e.target;
+  const f = input.files && input.files[0];
   if(!f) return;
   const rd = new FileReader();
-  rd.onload = () => {
-    try{
-      const data = JSON.parse(rd.result);
-      const arr = Array.isArray(data) ? data : (data && Array.isArray(data.cameras) ? data.cameras : null);
-      if(!arr) throw new Error("bad");
-      const items = arr.map(norm).filter(c => c && isFinite(c.lat) && isFinite(c.lng) && Math.abs(c.lat) <= 90 && Math.abs(c.lng) <= 180);
-      if(!items.length) throw new Error("empty");
-      if(!confirm(`${fa(items.length)} دوربین از فایل پیدا شد. جایگزین داده‌های فعلی (${fa(cameras.length)} مورد) شود؟`)) return;
-      cameras = items;
-      save(); renderMarkers(); renderList();
-      toast(`${fa(items.length)} دوربین بازیابی شد.`);
-      switchView("list");
-    }catch(err){
-      toast("فایل JSON معتبر نیست یا ساختار درست ندارد.");
-    }
-    e.target.value = "";
+  rd.onload = async () => {
+    input.value = "";
+    let parsed;
+    try{ parsed = parseBackup(rd.result); }
+    catch(err){ toast("فایل JSON معتبر نیست یا ساختار درست ندارد."); return; }
+    await runImport(parsed);
   };
-  rd.onerror = () => toast("خواندن فایل ممکن نشد.");
+  rd.onerror = () => { input.value = ""; toast("خواندن فایل ممکن نشد."); };
   rd.readAsText(f, "utf-8");
 });
-$("#btnClear").addEventListener("click", () => {
+$("#btnClear").addEventListener("click", async () => {
   if(!cameras.length){ toast("چیزی برای پاک کردن وجود ندارد."); return; }
-  if(confirm(`همه ${fa(cameras.length)} دوربین حذف شود؟ این عمل قابل بازگشت نیست.`)){
-    cameras = []; save(); renderMarkers(); renderList(); cancelEdit();
-    toast("همه داده‌ها پاک شد.");
-  }
+  const ok = await askModal({
+    icon:"warn", tone:"danger", title:"پاک کردن همهٔ دوربین‌ها",
+    message:`همهٔ ${fa(cameras.length)} دوربین ثبت‌شده حذف می‌شود و قابل بازگشت نیست. اگر پشتیبان ندارید، ابتدا «خروجی JSON» بگیرید.`,
+    actions:[{label:"بله، همه پاک شود", value:true, kind:"danger"}, {label:"انصراف", value:false, kind:"ghost", autofocus:true}],
+    cancelValue:false
+  });
+  if(!ok) return;
+  cameras = [];
+  if(editingId) cancelEdit();
+  save(); renderMarkers(); renderList();
+  toast("همهٔ داده‌ها پاک شد.");
 });
 function renderStats(){
   $("#countPill").textContent = fa(cameras.length);
@@ -1260,7 +1742,7 @@ function renderStats(){
   $("#statSize").textContent = fa(kb.toFixed(1)) + " KB";
 }
 
-/* ── views ─────────────────────────────────────────── */
+/* ── نماها ─────────────────────────────────────────── */
 function switchView(name){
   $$(".view").forEach(v => v.classList.toggle("active", v.id === "view" + name.charAt(0).toUpperCase() + name.slice(1)));
   $$(".tab").forEach(t => {
@@ -1275,7 +1757,7 @@ function switchView(name){
 }
 $$(".tab").forEach(t => t.addEventListener("click", () => switchView(t.dataset.view)));
 
-/* ── network status ────────────────────────────────── */
+/* ── وضعیت شبکه ────────────────────────────────────── */
 function netStatus(){
   const on = navigator.onLine !== false;
   $("#netPill").classList.toggle("off", !on);
@@ -1286,7 +1768,64 @@ function netStatus(){
 window.addEventListener("online", () => { netStatus(); toast("اتصال برقرار شد."); });
 window.addEventListener("offline", () => { netStatus(); toast("اتصال قطع شد."); });
 
-/* ── init ──────────────────────────────────────────── */
+/* ── PWA درون‌فایلی: آیکون و مانیفست در زمان اجرا ساخته می‌شوند (بدون فایل خارجی) ── */
+function drawIcon(size){
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = size;
+  const x = cv.getContext("2d"), s = size / 512;
+  x.fillStyle = "#F4F1EA"; x.fillRect(0, 0, size, size);
+  x.translate(size / 2, size / 2); x.scale(s, s);
+  x.lineCap = "round";
+  x.strokeStyle = "#1C1A17"; x.lineWidth = 20;
+  x.beginPath(); x.arc(0, 0, 124, 0, Math.PI * 2); x.stroke();
+  x.strokeStyle = "#E4572E"; x.lineWidth = 20;
+  x.beginPath(); x.arc(0, 0, 54, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = "#E4572E"; x.beginPath(); x.arc(0, 0, 16, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = "#1C1A17"; x.lineWidth = 24;
+  [[0,-196,0,-148],[0,148,0,196],[-196,0,-148,0],[148,0,196,0]].forEach(p => {
+    x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(p[2], p[3]); x.stroke();
+  });
+  return cv;
+}
+function setupPWA(){
+  try{
+    const touch = document.createElement("link");
+    touch.rel = "apple-touch-icon"; touch.href = drawIcon(180).toDataURL("image/png");
+    document.head.appendChild(touch);
+    if(!/^https?:$/.test(location.protocol)) return;   // روی file:// مانیفست معنا ندارد
+    const big = drawIcon(512).toDataURL("image/png"), small = drawIcon(192).toDataURL("image/png");
+    const page = location.origin + location.pathname;
+    const mf = {
+      name:"دفتر دوربین محله — ثبت موقعیت دوربین‌های نظارتی", short_name:"دفتر دوربین",
+      description:"ثبت و نقشه‌برداری محل دوربین‌های نظارتی محله، بدون نیاز به کلید API",
+      lang:"fa", dir:"rtl", id:page, start_url:page, scope:page.replace(/[^/]*$/, ""),
+      display:"standalone", orientation:"portrait", background_color:"#F4F1EA", theme_color:"#F4F1EA",
+      icons:[
+        { src:small, sizes:"192x192", type:"image/png", purpose:"any" },
+        { src:big, sizes:"512x512", type:"image/png", purpose:"any" },
+        { src:big, sizes:"512x512", type:"image/png", purpose:"maskable" }
+      ]
+    };
+    const link = document.createElement("link");
+    link.rel = "manifest";
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(mf)], { type:"application/manifest+json" }));
+    document.head.appendChild(link);
+  }catch(e){}
+}
+/* سرویس‌ورکر نسخهٔ ۰٫۱ (کش «اول-کش») را فقط در همین مسیر برمی‌دارد تا نسخهٔ جدید دیده شود */
+function cleanupOldSW(){
+  try{
+    if("serviceWorker" in navigator){
+      const mine = new URL("./", location.href).href;
+      navigator.serviceWorker.getRegistrations()
+        .then(rs => rs.forEach(r => { if(r.scope === mine) r.unregister(); })).catch(() => {});
+    }
+    if(window.caches) caches.keys().then(ks => ks.filter(k => k === "cctv-fa-v1").forEach(k => caches.delete(k))).catch(() => {});
+  }catch(e){}
+}
+
+/* ── راه‌اندازی ────────────────────────────────────── */
+buildFilterChips();
 cameras = load();
 renderMarkers();
 renderList();
@@ -1294,21 +1833,18 @@ renderStats();
 syncCoordUI();
 readTicker();
 netStatus();
+setupPWA();
+cleanupOldSW();
 
 window.addEventListener("resize", () => map.invalidateSize({animate:false}));
 setTimeout(() => map.invalidateSize({animate:false}), 300);
 
-// بدون پرش خودکار به مکان کش‌شدهٔ IP — فقط یک راهنمای غیرتحریکی نمایش داده می‌شود
+// بدون پرش خودکار به مکان کش‌شدهٔ IP — فقط یک راهنمای غیرتحریکی
 notice("gps",
   navigator.geolocation
     ? "<b>موقعیت شما هنوز دریافت نشده است.</b> برای نمایش مکان فعلی، دکمهٔ «موقعیت فعلی من» را بزنید؛ نقشه روی مکان پیش‌فرض (تهران) است."
     : "<b>این مرورگر GPS ندارد.</b> نقشه روی مکان پیش‌فرض (تهران) است؛ مختصات را دستی وارد یا بچسبانید.",
   "");
-
-// PWA service worker
-if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
-}
 })();
 </script>
 </body>

@@ -1,0 +1,19 @@
+{
+  "name": "دفتر دوربین محله — ثبت موقعیت دوربین‌های نظارتی",
+  "short_name": "دفتر دوربین",
+  "description": "ثبت و نقشه‌برداری محل دوربین‌های نظارتی محله با نقشه ماهواره‌ای، بدون نیاز به کلید API",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F1EA",
+  "theme_color": "#E4572E",
+  "categories": ["navigation", "utilities"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
