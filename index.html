@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
 <meta name="theme-color" content="#F4F1EA">
-<meta name="description" content="دفتر دوربین محله — ثبت و نقشه‌برداری دستی محل دوربین‌های نظارتی، بدون نیاز به کلید API">
+<meta name="description" content="دیدبان — ثبت موقعیت دوربین‌های محله، نقشه‌برداری دستی بدون نیاز به کلید API">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="دفتر دوربین">
+<meta name="apple-mobile-web-app-title" content="دیدبان">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- آیکون و مانیفست به‌صورت درون‌فایلی ساخته می‌شوند؛ هیچ فایل خارجی (۴۰۴) لازم نیست -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23F4F1EA'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%231C1A17' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23E4572E'/%3E%3Cpath d='M32 6v10M32 48v10M6 32h10M48 32h10' stroke='%231C1A17' stroke-width='5'/%3E%3C/svg%3E">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<title>دفتر دوربین محله — ثبت موقعیت دوربین‌های نظارتی</title>
+<title>دیدبان — ثبت موقعیت دوربین‌های محله</title>
 <style>
 :root{
   --paper:#F4F1EA; --card:#FFFDF8; --ink:#1C1A17; --ink2:#6F6A60; --line:#D9D3C7;
@@ -58,8 +58,12 @@ a{color:inherit}
 .count-chip{background:var(--ink);color:var(--paper);border-radius:999px;min-width:26px;height:26px;
   display:grid;place-items:center;font-size:13px;font-weight:700;padding:0 7px}
 main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
-.view{position:absolute;inset:0;display:none}
-.view.active{display:block}
+/* گذار نرم بین نماها: opacity + جابه‌جایی کوتاه روی لایهٔ GPU */
+.view{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(0,12px,0);
+  transition:opacity .26s cubic-bezier(.22,1,.36,1),transform .26s cubic-bezier(.22,1,.36,1),visibility 0s linear .26s;
+  will-change:opacity,transform}
+.view.active{opacity:1;visibility:visible;pointer-events:auto;transform:translate3d(0,0,0);
+  transition:opacity .26s cubic-bezier(.22,1,.36,1),transform .26s cubic-bezier(.22,1,.36,1),visibility 0s linear 0s}
 /* ─── نقشه (پایین‌ترین لایه) ────────────────────────── */
 .map-wrap{position:absolute;inset:0;overflow:hidden;background:#0d0d0c}
 #map{position:absolute;inset:0;background:#0d0d0c;direction:ltr;z-index:1;isolation:isolate}
@@ -156,6 +160,28 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .field input::placeholder{color:#B9B3A7;font-weight:400}
 .pasterow{display:flex;gap:8px;align-items:flex-end;margin-top:12px}
 .pasterow .field{flex:1}
+/* نشانی متنی */
+.addr-row{display:flex;align-items:center;gap:8px;margin-top:7px}
+.addr-status{flex:1;min-width:0;font-size:10.5px;font-weight:700;color:var(--ink2);letter-spacing:0;line-height:1.7}
+.addr-status.warn{color:var(--orange)}
+.addr-status.ok{color:var(--cyan)}
+.addr-refresh{flex:0 0 auto;width:36px;height:36px;border-radius:7px;border:1.5px solid var(--ink);
+  background:var(--card);display:grid;place-items:center;color:var(--ink);transition:transform .12s,background .14s}
+.addr-refresh:active{transform:scale(.93);background:#EFEAE0}
+.addr-refresh:disabled{opacity:.4}
+/* راهنمای انواع دوربین */
+.tgrid{display:grid;grid-template-columns:1fr;gap:10px}
+.tcard{background:var(--card);border:1px solid var(--ink);border-radius:8px;padding:11px 12px 10px;
+  box-shadow:3px 3px 0 rgba(28,26,23,.10)}
+.tcard-h{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.tcard-h .dotc{width:11px;height:11px;border-radius:3px;flex:0 0 auto}
+.tcard-h b{font-size:14.5px;font-weight:800}
+.tcard-h .en{font-size:10px;font-weight:700;color:var(--ink2);letter-spacing:.06em;direction:ltr}
+.tcard dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:12.5px;line-height:1.85}
+.tcard dt{font-size:9.5px;font-weight:800;color:var(--ink2);letter-spacing:0;padding-top:3px;white-space:nowrap}
+.tcard dd{margin:0;font-weight:600;color:#3c3832}
+.tcard .tip{margin-top:8px;background:#FFF4EF;border-inline-start:3px solid var(--orange);border-radius:4px;
+  padding:6px 8px;font-size:12px;font-weight:700;line-height:1.8}
 .btn-ghost{background:var(--card);border:1.5px solid var(--ink);border-radius:8px;padding:10px 13px;
   font-size:13px;font-weight:700;line-height:1.3;transition:background .15s,transform .1s;white-space:nowrap;
   display:inline-flex;align-items:center;justify-content:center;gap:7px}
@@ -271,10 +297,11 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
   padding:1px 6px;border-radius:4px;direction:ltr;display:inline-block}
 .docs li{margin-bottom:5px}
 /* ─── تب‌ها ────────────────────────────────────────── */
-.tabbar{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);
+.tabbar{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);
   border-top:1px solid var(--ink);z-index:1600;padding-bottom:env(safe-area-inset-bottom)}
 .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  height:var(--tabs);color:var(--ink2);font-size:11.5px;font-weight:700;transition:color .18s}
+  height:var(--tabs);color:var(--ink2);font-size:11px;font-weight:700;transition:color .18s;
+  white-space:nowrap;padding:0 2px;min-width:0}
 .tab::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:transparent;transition:background .18s}
 .tab.on{color:var(--ink)}
 .tab.on::before{background:var(--orange)}
@@ -355,6 +382,10 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .view,.view.active{transition:none!important;transform:none!important}
+}
+@media (min-width:900px){
+  .tgrid{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
@@ -369,8 +400,8 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
         <path d="M17 0v7M17 27v7M0 17h7M27 17h7" stroke="#1C1A17" stroke-width="2.2"/>
       </svg>
       <div>
-        <h1>دفتر دوربین محله</h1>
-        <span class="sub">ثبت موقعیت دوربین‌های نظارتی · نسخهٔ ۰٫۳</span>
+        <h1>دیدبان</h1>
+        <span class="sub">ثبت موقعیت دوربین‌های محله · نسخهٔ ۰٫۴</span>
       </div>
     </div>
     <div class="bar-right">
@@ -482,6 +513,16 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
             <div class="fsec-h"><span class="num mono">02</span><span class="micro">توضیح کوتاه</span><span class="rule"></span></div>
             <label class="field"><span class="micro">عنوان / شرح محل</span>
               <input id="inTitle" placeholder="سر کوچه، دید به سمت غرب" maxlength="90" autocomplete="off"></label>
+            <label class="field" style="margin-top:12px"><span class="micro">آدرس متنی / نشانی — اختیاری</span>
+              <input id="inAddr" placeholder="خیابان امام، نبش کوچهٔ بهار، جنب داروخانه" maxlength="180" autocomplete="off"></label>
+            <div class="addr-row">
+              <span class="addr-status" id="addrStatus" aria-live="polite"></span>
+              <button type="button" class="addr-refresh" id="btnAddrRefresh" title="به‌روزرسانی خودکار آدرس" aria-label="به‌روزرسانی خودکار آدرس">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 11a8 8 0 1 0-.7 4.3"/><path d="M20 4.5V11h-6"/>
+                </svg>
+              </button>
+            </div>
           </div>
           <!-- ۰۳ نوع -->
           <div class="fsec">
@@ -498,7 +539,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           </div>
           <!-- ۰۴ زاویه دید -->
           <div class="fsec">
-            <div class="fsec-h"><span class="num mono">04</span><span class="micro">زاویه دید — اختیاری (روی نقشه به‌صورت گوهٔ جهت نمایش داده می‌شود)</span><span class="rule"></span></div>
+            <div class="fsec-h"><span class="num mono">04</span><span class="micro">زاویه دید — اختیاری (روی نقشه به‌صورت گوی جهت نمایش داده می‌شود)</span><span class="rule"></span></div>
             <div class="chips" id="fovChips">
               <button class="chip" data-fov="شمال">شمال</button>
               <button class="chip" data-fov="جنوب">جنوب</button>
@@ -539,7 +580,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
         <div class="listbar hidden" id="listBar">
           <label class="searchbox">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-            <input id="fSearch" type="search" placeholder="جستجو: عنوان، کد، مختصات، زاویه دید…" autocomplete="off" enterkeyhint="search" aria-label="جستجو در فهرست دوربین‌ها">
+            <input id="fSearch" type="search" placeholder="جستجو: عنوان، آدرس، کد، مختصات، زاویه دید…" autocomplete="off" enterkeyhint="search" aria-label="جستجو در فهرست دوربین‌ها">
             <button class="clr hidden" id="fSearchClear" type="button" aria-label="پاک کردن جستجو">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
             </button>
@@ -556,9 +597,10 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
         <div class="view-head">
           <div>
             <span class="micro">۰۳ — نگهداری داده</span>
-            <h2>پشتیبان و راهنما</h2>
+            <h2>پشتیبان</h2>
           </div>
         </div>
+        <p class="note">خروجی JSON و CSV برای ذخیره و انتقال داده‌ها، بازیابی با «ادغام بدون تکرار» یا «جایگزینی کامل»، و وضعیت همین مرورگر. پیش از تعویض گوشی حتماً خروجی JSON بگیرید.</p>
         <div class="panel">
           <div class="panel-h"><span class="num mono">A</span><h3>پشتیبان‌گیری</h3></div>
           <div class="stack">
@@ -584,15 +626,28 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           <div class="kv"><span>آخرین ثبت</span><b id="statLast">—</b></div>
           <div class="kv"><span>فضای مصرفی (LocalStorage)</span><b class="mono" id="statSize">۰ KB</b></div>
           <div class="kv"><span>ذخیره‌سازی خودکار</span><b style="color:var(--cyan)">فعال</b></div>
-          <div class="kv"><span>نسخهٔ برنامه</span><b>۰٫۳</b></div>
+          <div class="kv"><span>نسخهٔ برنامه</span><b>۰٫۴</b></div>
+          <div class="kv"><span>نام برنامه</span><b>دیدبان</b></div>
           <div class="kv"><span>مکان پیش‌فرض نقشه</span><b>کاشان</b></div>
           <button class="btn-wide danger" id="btnClear" style="margin-top:12px">
             <span>پاک کردن همه دوربین‌ها<small>پس از تأیید، تمام داده‌ها حذف می‌شود</small></span>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>
           </button>
         </div>
+      </div>
+    </section>
+    <!-- ══ نمای راهنما ══ -->
+    <section class="view" id="viewGuide">
+      <div class="scroller">
+        <div class="view-head">
+          <div>
+            <span class="micro">۰۴ — راهنمای همسایگان</span>
+            <h2>راهنما</h2>
+          </div>
+        </div>
+        <p class="note">هرچه برای ثبت یک دوربین، فهمیدن نوع آن، خواندن نقشه و نصب برنامه لازم دارید — به زبان ساده، برای همسایه‌ها.</p>
         <div class="panel">
-          <div class="panel-h"><span class="num mono">C</span><h3>راهنمای استفاده و نصب</h3></div>
+          <div class="panel-h"><span class="num mono">A</span><h3>شروع کار</h3></div>
           <div class="docs">
             <h4>ثبت سریع یک دوربین</h4>
             <ol>
@@ -600,14 +655,75 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
               <li>دکمهٔ «ثبت در همین نقطه» مرکز نشانگر را برمی‌دارد؛ یا مختصات را دستی وارد/بچسبانید.</li>
               <li>دکمهٔ آبی «موقعیت فعلی من (GPS)» موقعیت تازه را با دقت به متر می‌آورد و دایرهٔ خطا را روی نقشه می‌کشد.</li>
               <li>عنوان، نوع دوربین و زاویه دید را انتخاب و «ثبت دوربین» را بزنید. اگر پین را اشتباه گذاشتید، «پاک‌کردن پین موقت» را بزنید.</li>
+              <li><b>آدرس متنی</b> به‌صورت خودکار از روی مختصات خوانده می‌شود و همیشه قابل ویرایش است. اگر خودتان متنی نوشتید، با جابه‌جایی‌های کوچک پین پاک یا عوض نمی‌شود؛ فقط دکمهٔ ⟳ «به‌روزرسانی خودکار آدرس» آن را تازه می‌کند.</li>
             </ol>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><span class="num mono">B</span><h3>انواع دوربین — راهنمای میدانی برای همسایه‌ها</h3></div>
+          <p class="note" style="margin-top:0">شش نوعی که در این برنامه استفاده می‌شود؛ بدون اصطلاح فنی، با تکیه بر ظاهر بیرونی و محل معمول نصب. اگر جای دوربین را دیدید، این راهنما کمک می‌کند نوع درست را انتخاب کنید.</p>
+          <div class="tgrid">
+            <article class="tcard">
+              <div class="tcard-h"><i class="dotc" style="background:#E4572E"></i><b>بولت</b><span class="en">Bullet</span></div>
+              <dl>
+                <dt>چه شکلی است</dt><dd>استوانهٔ کوچک و کشیده (مثل یک لولهٔ کوتاه)، معمولاً سفید یا مشکی، با یک لنزِ جلوی محدب و سایه‌بان کوچک.</dd>
+                <dt>کجا نصب می‌شود</dt><dd>روی دیوار یا تیر چراغ برق، بالای درِ ورودی، گوشهٔ ساختمان و نردهٔ حیاط، معمولاً ۳ تا ۵ متر بالاتر از زمین.</dd>
+              </dl>
+              <div class="tip"><b>نکتهٔ سریع:</b> لولهٔ آن به یک طرف نگاه می‌کند؛ جهت همان سمتی است که لنزش برگشته است.</div>
+            </article>
+            <article class="tcard">
+              <div class="tcard-h"><i class="dotc" style="background:#0F8B8D"></i><b>دام</b><span class="en">Dome</span></div>
+              <dl>
+                <dt>چه شکلی است</dt><dd>نیم‌کرهٔ گرد شفاف یا دودی که دوربین داخل آن پیدا نیست؛ مثل یک کاسهٔ وارونهٔ براق روی سقف.</dd>
+                <dt>کجا نصب می‌شود</dt><dd>سقف راهرو، پارکینگ، لابی مجتمع، زیر سایه‌بان و جاهای سرپوشیده.</dd>
+              </dl>
+              <div class="tip"><b>نکتهٔ سریع:</b> از بیرون جهت دیدش مشخص نیست؛ در ثبت، فرض کنید کل اطرافش را می‌بیند (۳۶۰ درجه).</div>
+            </article>
+            <article class="tcard">
+              <div class="tcard-h"><i class="dotc" style="background:#B07D2B"></i><b>چرخشی / PTZ</b><span class="en">Pan-Tilt-Zoom</span></div>
+              <dl>
+                <dt>چه شکلی است</dt><dd>دوربین گرد با پایهٔ مفصلی که می‌تواند بچرخد و بزرگ‌نمایی کند؛ بدنهٔ آن اغلب روی یک بازوی کوتاه می‌لغزد.</dd>
+                <dt>کجا نصب می‌شود</dt><dd>بالای میدان و پل‌ها، ورودی بزرگراه، پشت‌بام و گوشهٔ حیاط بزرگ.</dd>
+              </dl>
+              <div class="tip"><b>نکتهٔ سریع:</b> اگر دیدید دارد می‌چرخد، از راه دور کنترل می‌شود؛ بهتر است در عنوان بنویسید کجاها را پوشش می‌دهد.</div>
+            </article>
+            <article class="tcard">
+              <div class="tcard-h"><i class="dotc" style="background:#5E6B3A"></i><b>پانوراما / ۳۶۰</b><span class="en">Panorama</span></div>
+              <dl>
+                <dt>چه شکلی است</dt><dd>بدنهٔ کوتاه و پهن با یک لنز بسیار عریض (ماهی‌چشم) یا چند لنز که دور تا دور هم‌دیگرند.</dd>
+                <dt>کجا نصب می‌شود</dt><dd>سقف لابی، میدان، پشت‌بام و فضاهای بازِ بدون ستون.</dd>
+              </dl>
+              <div class="tip"><b>نکتهٔ سریع:</b> از یک نقطه، کل محوطه را می‌بیند؛ در فرم «زاویه دید» گزینهٔ «۳۶۰ درجه» را بزنید.</div>
+            </article>
+            <article class="tcard">
+              <div class="tcard-h"><i class="dotc" style="background:#4A5B6B"></i><b>مخفی / پین‌هول</b><span class="en">Pinhole</span></div>
+              <dl>
+                <dt>چه شکلی است</dt><dd>بدون بدنهٔ مشخص؛ فقط یک سوراخ کوچک به اندازهٔ ناخن در دیوار، سقف یا آینه، گاه داخل تابلو یا ساعت.</dd>
+                <dt>کجا نصب می‌شود</dt><dd>داخل راهرو، کنار درِ ورودی، سقف کاذب و جاهایی که از بیرون دیده نمی‌شود.</dd>
+              </dl>
+              <div class="tip"><b>نکتهٔ سریع:</b> اگر سوراخ کوچک بدون نام و بدون چراغ دیدید، احتمالاً پین‌هول است؛ محل دقیقش را در عنوان بنویسید.</div>
+            </article>
+            <article class="tcard">
+              <div class="tcard-h"><i class="dotc" style="background:#9B3A52"></i><b>سایر</b><span class="en">Other</span></div>
+              <dl>
+                <dt>چه شکلی است</dt><dd>هر دوربینی که به پنج دستهٔ بالا نمی‌خورد؛ مثلاً دوربینِ روی خودرو، دوربین چراغ راهنمایی یا دستگاه ثبت پلاک.</dd>
+                <dt>کجا نصب می‌شود</dt><dd>روی خودروی گشت، پایهٔ چراغ راهنمایی، جلوی باجه یا روی کلاه و لباس مأمور.</dd>
+              </dl>
+              <div class="tip"><b>نکتهٔ سریع:</b> نوعش را «سایر» بگذارید و شکل ظاهری‌اش را در «عنوان / شرح محل» کوتاه توصیف کنید.</div>
+            </article>
+          </div>
+          <p class="note" style="margin-bottom:0">اگر مطمئن نیستید کدام نوع است، نگران نباشید: «سایر» را انتخاب کنید و یک جملهٔ کوتاه دربارهٔ ظاهرش بنویسید. مهم‌تر از نوع، <b>دقیق بودن موقعیت</b> روی نقشه است.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><span class="num mono">C</span><h3>کد، جستجو و فیلتر</h3></div>
+          <div class="docs">
             <h4>کد دوربین‌ها</h4>
             <ul>
               <li>هر دوربین یک کد ثابت مانند <code>CAM-01</code> می‌گیرد. با حذف یا ویرایش، کدها تغییر نمی‌کنند و شمارهٔ حذف‌شده‌ها دوباره استفاده نمی‌شود.</li>
             </ul>
             <h4>جستجو و فیلتر فهرست</h4>
             <ul>
-              <li>جستجو در عنوان، کد، مختصات، زاویه دید و نوع دوربین؛ چند کلمه با هم (و) جستجو می‌شوند.</li>
+              <li>جستجو در عنوان، آدرس متنی، کد، مختصات، زاویه دید و نوع دوربین؛ چند کلمه با هم (و) جستجو می‌شوند.</li>
               <li>با چیپ‌های نوع دوربین فهرست را فیلتر کنید؛ شمارندهٔ «۳ از ۱۲» تعداد نتایج را نشان می‌دهد.</li>
             </ul>
             <h4>لایه‌های نقشه</h4>
@@ -615,15 +731,15 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
               <li>دو لایه در دسترس است: <b>نقشه خیابان</b> (OpenStreetMap) و <b>ماهواره</b> (تصویر ماهواره‌ای Esri). لایهٔ ترکیبی در نسخهٔ ۰٫۳ حذف شده است؛ اگر مقدار قدیمی «ترکیبی» ذخیره شده باشد، خودکار به «نقشه خیابان» تبدیل می‌شود.</li>
               <li>تصویر ماهواره‌ای تا زوم ۱۷ موجود است؛ برای جلوگیری از کاشی‌های خالی («نقشه موجود نیست») نقشه در زوم‌های بالاتر به‌صورت دیجیتال بزرگ می‌شود و در صورت بروز خطا، خودکار به زوم ۱۷ برمی‌گردد و دکمهٔ یک‌ضربه‌ای «رفتن به نقشه خیابان» پیشنهاد می‌شود.</li>
             </ul>
-            <h4>گوهٔ جهت روی نقشه</h4>
+            <h4>گوی جهت روی نقشه</h4>
             <ul>
-              <li>دوربین‌هایی که زاویه دید دارند، از زوم حدود ۱۶ به بالا یک گوهٔ کم‌رنگ (یا حلقهٔ ۳۶۰ درجه) نشان می‌دهند. شمال بالای نقشه است. این آستانه با امن‌ترین زوم ماهواره (۱۷) سازگار است.</li>
+              <li>دوربین‌هایی که زاویه دید دارند، از زوم حدود ۱۶ به بالا یک گوی کم‌رنگ (یا حلقهٔ ۳۶۰ درجه) نشان می‌دهند. شمال بالای نقشه است. این آستانه با امن‌ترین زوم ماهواره (۱۷) سازگار است.</li>
             </ul>
-            <h4>بازیابی و ادغام</h4>
-            <ul>
-              <li><b>جایگزینی کامل:</b> همهٔ داده‌های فعلی با فایل جایگزین می‌شود.</li>
-              <li><b>ادغام بدون تکرار:</b> فقط موارد جدید اضافه می‌شود؛ مورد تکراری یعنی هم‌شناسه، یا هم‌عنوان با فاصلهٔ کمتر از ۵ متر.</li>
-            </ul>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><span class="num mono">D</span><h3>نصب روی گوشی و نکات مهم</h3></div>
+          <div class="docs">
             <h4>نصب روی گوشی</h4>
             <ol>
               <li>سایت را با <b>HTTPS</b> باز کنید.</li>
@@ -656,6 +772,10 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
     <button class="tab" data-view="backup" role="tab" aria-selected="false">
       <span class="tab-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2.5h6.5A2.5 2.5 0 0 1 21 10v7.5A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/></svg></span>
       پشتیبان
+    </button>
+    <button class="tab" data-view="guide" role="tab" aria-selected="false">
+      <span class="tab-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5A2.5 2.5 0 0 1 20 22z"/></svg></span>
+      راهنما
     </button>
   </nav>
 </div>
@@ -710,7 +830,7 @@ let editingId = null;
 let draft = null;          // {lat,lng} — همیشه عدد ساده
 let draftMarker = null;
 let markers = new Map();   // id -> L.marker
-let fovMap = new Map();    // id -> لایهٔ گوهٔ جهت
+let fovMap = new Map();    // id -> لایهٔ گوی جهت
 let selType = null, selFov = null;
 let lastPos = null;        // آخرین خوانش GPS همین نشست
 let fText = "", fType = "all";
@@ -732,6 +852,7 @@ function norm(c){
     title: String(c.title || "بدون عنوان").slice(0,120),
     type: TYPE_KEYS.includes(c.type) ? c.type : "other",
     fov: c.fov ? String(c.fov).slice(0,20) : "",
+    address: c.address ? String(c.address).slice(0,200) : "",   // نشانی متنی — رکوردهای قدیمی بدون آن هم سالم می‌مانند
     lat: parseFloat(c.lat), lng: parseFloat(c.lng),
     at: +c.at || Date.now()
   };
@@ -906,7 +1027,7 @@ const map = L.map("map", {
   zoomControl:false, attributionControl:true, maxZoom:MAP_MAX_ZOOM,
   center:[HOME.lat, HOME.lng], zoom:HOME.z, zoomSnap:.5
 });
-// پن گوهٔ جهت بالای دایرهٔ دقت
+// پن گوی جهت بالای دایرهٔ دقت
 map.createPane("fov"); map.getPane("fov").style.zIndex = 420; map.getPane("fov").style.pointerEvents = "none";
 let base = null, curLayer = "street";
 /* زوم امن برای لایهٔ ماهواره — هرگز بالاتر از کاشی واقعی نمی‌رویم */
@@ -1014,6 +1135,76 @@ function syncCoordUI(){
   $("#headLabel").textContent = cam ? `در حال ویرایش ${cam.code} — برای باز کردن فرم ضربه بزنید` : "مختصات انتخابی — برای باز کردن فرم ضربه بزنید";
   $("#lnkGmaps").setAttribute("href", c ? `https://www.google.com/maps?q=${c.lat},${c.lng}` : "https://www.google.com/maps");
 }
+/* ── نشانی متنی خودکار (Nominatim / OpenStreetMap) ── */
+let addrTouched = false;      // کاربر خودش متن را نوشته → بدون اجازهٔ صریح عوض نمی‌شود
+let addrForLL = null;         // آخرین نقطه‌ای که برایش نشانی خوانده شد
+let addrTimer = null, addrCtrl = null, addrLastAt = 0, addrPending = null;
+function addrStatus(txt, kind){
+  const el = $("#addrStatus");
+  if(!el) return;
+  el.textContent = txt || "";
+  el.className = "addr-status" + (kind ? " " + kind : "");
+}
+function fmtAddr(r){
+  if(!r) return "";
+  const a = r.address || {};
+  const road = a.road || a.pedestrian || a.neighbourhood || a.suburb || a.hamlet || a.village || a.quarter || "";
+  const withNo = (a.house_number && road) ? road + " " + a.house_number : road;
+  const parts = [withNo, a.city_district || a.district || a.county || "", a.city || a.town || a.village || "", a.state || ""];
+  const s = parts.filter(Boolean).join("، ");
+  if(s) return s;
+  return String(r.display_name || "").split(",").slice(0, 3).join("، ");
+}
+function resetAddr(){
+  clearTimeout(addrTimer); addrTimer = null; addrPending = null;
+  if(addrCtrl){ try{ addrCtrl.abort(); }catch(e){} addrCtrl = null; }
+  addrTouched = false; addrForLL = null;
+  const i = $("#inAddr"); if(i) i.value = "";
+  addrStatus("");
+}
+function scheduleGeocode(lat, lng, force){
+  const input = $("#inAddr");
+  if(!input) return;
+  if(addrTouched && !force) return;                                              // متن دستی کاربر حفظ می‌شود
+  if(!force && addrForLL && distM(addrForLL, { lat:+lat, lng:+lng }) < 25) return; // جابه‌جایی کوچک پین → دست نمی‌زنیم
+  if(navigator.onLine === false){
+    addrStatus("آفلاین هستید؛ نشانی خودکار در دسترس نیست — دستی بنویسید.", "warn");
+    return;
+  }
+  addrPending = { lat:+lat, lng:+lng };
+  clearTimeout(addrTimer);
+  addrTimer = setTimeout(runGeocode, force ? 40 : 750);                          // debounce تمیز
+}
+function runGeocode(){
+  clearTimeout(addrTimer); addrTimer = null;
+  const job = addrPending; addrPending = null;
+  if(!job || addrTouched) return;
+  const wait = 1300 - (Date.now() - addrLastAt);            // سقف درخواست Nominatim (حداکثر ۱٫۳ ثانیه یک‌بار)
+  if(wait > 0){ addrPending = job; addrTimer = setTimeout(runGeocode, wait); return; }
+  if(addrCtrl){ try{ addrCtrl.abort(); }catch(e){} addrCtrl = null; }   // لغو درخواست قبلی
+  addrLastAt = Date.now();
+  addrForLL = { lat:job.lat, lng:job.lng };
+  const ctrl = window.AbortController ? new AbortController() : null;
+  addrCtrl = ctrl;
+  addrStatus("در حال خواندن نشانی…");
+  const url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=fa&lat=" +
+    job.lat + "&lon=" + job.lng;
+  fetch(url, { signal: ctrl ? ctrl.signal : undefined, headers:{ "Accept":"application/json" } })
+    .then(r => { if(!r.ok) throw new Error("http" + r.status); return r.json(); })
+    .then(j => {
+      if(addrTouched || !draft) return;
+      if(num6(draft.lat) !== num6(job.lat) || num6(draft.lng) !== num6(job.lng)) return;  // پین جابه‌جا شده
+      const s = fmtAddr(j);
+      if(s){ $("#inAddr").value = s; addrStatus("نشانی خودکار دریافت شد — آزادانه ویرایش کنید.", "ok"); }
+      else addrStatus("برای این نقطه نشانی پیدا نشد؛ دستی بنویسید.", "warn");
+    })
+    .catch(err => {
+      if(err && err.name === "AbortError") return;
+      addrStatus("نشانی خودکار در دسترس نشد (آفلاین یا محدودیت سرور)؛ دستی بنویسید.", "warn");
+      notice("geo", "<b>نشانی خودکار دریافت نشد.</b> اتصال اینترنت را بررسی کنید یا چند لحظه بعد دکمهٔ ⟳ را بزنید؛ نوشتن دستی آدرس همیشه ممکن است.", "warn", false);
+    })
+    .then(() => { if(addrCtrl === ctrl) addrCtrl = null; }, () => { if(addrCtrl === ctrl) addrCtrl = null; });
+}
 /* ── نمایش دایرهٔ دقت ─────────────────────────────── */
 let accCircle = null;
 function clearAccuracy(){
@@ -1022,10 +1213,10 @@ function clearAccuracy(){
   $("#accText").classList.remove("bad");
   dropNotice("acc");
 }
-/* ── گوهٔ جهت (FOV) ────────────────────────────────── */
+/* ── گوی جهت (FOV) ─────────────────────────────────── */
 const fovGroup = L.layerGroup().addTo(map);
 let draftFovLayer = null;
-/* آستانهٔ زوم گوه‌ها با امن‌ترین زوم ماهواره (۱۷) سازگار است و در لایهٔ خیابان هم تمیز رندر می‌شود */
+/* آستانهٔ زوم گوی‌ها با امن‌ترین زوم ماهواره (۱۷) سازگار است و در لایهٔ خیابان هم تمیز رندر می‌شود */
 const FOV_MIN_ZOOM = 16, FOV_PX = 46, FOV_HALF = 32;
 function fovBearing(fov){
   if(!fov) return null;
@@ -1080,18 +1271,20 @@ function setDraft(lat, lng, moveMap){
       .bindPopup(() => popupHTML({ id:"__draft", title:"مکان در حال ثبت", fov:selFov || "", lat:draft.lat, lng:draft.lng }));
     draftMarker.on("dragstart", () => stopWatch());                       // دست کاربر مقدم است؛ پایش GPS متوقف می‌شود
     draftMarker.on("drag", e => { draft = llToDraft(e.target); syncCoordUI(); renderDraftFov(); });
-    draftMarker.on("dragend", e => { draft = llToDraft(e.target); syncCoordUI(); renderDraftFov(); toast("مختصات جدید مارکر اعمال شد."); });
+    draftMarker.on("dragend", e => { draft = llToDraft(e.target); syncCoordUI(); renderDraftFov(); scheduleGeocode(draft.lat, draft.lng); toast("مختصات جدید مارکر اعمال شد."); });
   } else {
     draftMarker.setLatLng([draft.lat, draft.lng]);
   }
   syncCoordUI();
   renderDraftFov();
+  scheduleGeocode(draft.lat, draft.lng);     // نشانی خودکارِ این نقطه
 }
 function clearDraft(){
   draft = null;
   if(draftMarker){ map.removeLayer(draftMarker); draftMarker = null; }
   renderDraftFov();
   syncCoordUI();
+  resetAddr();                 // پاک شدن پین یعنی پاک شدن نشانی خودکار
 }
 /* لغو پین: در حالت ویرایش یعنی انصراف از ویرایش؛ در غیر این صورت فقط پین و دایرهٔ دقت پاک می‌شود */
 function dismissDraft(){
@@ -1130,6 +1323,7 @@ function popupHTML(c){
                  : `<span class="code-tag mono" dir="ltr">${esc(c.code || "")}</span><span class="badge"><i style="background:${t.color}"></i>${esc(t.label)}</span>`}
     </div>
     ${c.fov ? `<div class="pop-row"><span class="micro">زاویه دید</span><span>${esc(c.fov)}</span></div>` : ""}
+    ${c.address ? `<div class="pop-row"><span class="micro">نشانی</span><span>${esc(c.address)}</span></div>` : ""}
     <div class="pop-coord mono" dir="ltr">${coordStr(c.lat,c.lng)}</div>
     <div class="pop-acts">
       ${draftPin ? `<button type="button" data-clearpin="1">لغو پین</button>` : `<button type="button" data-edit="${esc(c.id)}">ویرایش</button>`}
@@ -1150,7 +1344,7 @@ function renderMarkers(){
     const t = TYPES[c.type] || TYPES.other;
     const m = L.marker([c.lat, c.lng], { draggable:true, icon:pinIcon(t.color), title:c.code }).addTo(map);
     m.bindPopup(() => popupHTML(c));
-    m.on("drag", e => {                         // گوهٔ جهت همراه مارکر می‌آید
+    m.on("drag", e => {                         // گوی جهت همراه مارکر می‌آید
       const ll = e.target.getLatLng();
       const old = fovMap.get(c.id);
       if(old){ fovGroup.removeLayer(old); fovMap.delete(c.id); }
@@ -1329,6 +1523,7 @@ function pushInputs(){
       $("#coordText").textContent = coordStr(draft.lat, draft.lng);
       $("#headCoord").textContent = coordStr(draft.lat, draft.lng);
       $("#clearPin").disabled = false;
+      scheduleGeocode(draft.lat, draft.lng);
       $("#lnkGmaps").setAttribute("href", `https://www.google.com/maps?q=${draft.lat},${draft.lng}`);
     }
   });
@@ -1365,6 +1560,18 @@ $("#copyCoord").addEventListener("click", () => {
   copy(coordStr(c.lat, c.lng));
 });
 $("#clearPin").addEventListener("click", dismissDraft);
+/* نشانی متنی: همیشه قابل ویرایش؛ تایپ کاربر یعنی توقف به‌روزرسانی خودکار */
+$("#inAddr").addEventListener("input", () => {
+  clearTimeout(addrTimer); addrTimer = null; addrPending = null;
+  addrTouched = true;
+  addrStatus($("#inAddr").value.trim() ? "نشانی دستی — به‌روزرسانی خودکار متوقف شد." : "");
+});
+$("#btnAddrRefresh").addEventListener("click", () => {
+  if(!draft){ toast("ابتدا روی نقشه یک نقطه انتخاب کنید."); return; }
+  addrTouched = false;
+  scheduleGeocode(draft.lat, draft.lng, true);     // تنها راهِ صریح برای عوض کردن متن دستی
+  toast("نشانی از روی مختصات بازخوانی می‌شود.");
+});
 function copy(text){
   const done = () => toast("کپی شد: " + text);
   if(navigator.clipboard && window.isSecureContext){
@@ -1410,6 +1617,10 @@ function startEdit(id){
   switchView("map");
   editingId = id;
   selType = c.type; selFov = c.fov || null;
+  addrTouched = !!(c.address && String(c.address).trim());   // نشانی ذخیره‌شده تا دکمهٔ ⟳ عوض نمی‌شود
+  addrForLL = c.address ? { lat:c.lat, lng:c.lng } : null;   // بدون نشانی ذخیره‌شده، یک بار خودکار خوانده شود
+  $("#inAddr").value = c.address || "";
+  addrStatus(c.address ? "نشانی ذخیره‌شده — برای تازه‌کردن، دکمهٔ ⟳ را بزنید." : "");
   setDraft(c.lat, c.lng, true);
   if(draftMarker) draftMarker.setIcon(pinIcon(draftColor(), true));
   $("#inTitle").value = c.title;
@@ -1442,12 +1653,13 @@ $("#btnSubmit").addEventListener("click", () => {
   if(!selType){ $("#typeErr").classList.add("show"); $("#typeChips").scrollIntoView({behavior:"smooth", block:"center"}); return; }
   stopWatch();
   const title = $("#inTitle").value.trim() || "بدون عنوان";
+  const address = $("#inAddr").value.trim().slice(0, 200);
   let code = "";
   if(editingId){
     const c0 = cameras.find(x => x.id === editingId);
     if(c0){
       // زمان ثبت اولیه (at) حفظ می‌شود؛ فقط updatedAt تازه می‌شود
-      c0.title = title; c0.type = selType; c0.fov = selFov || "";
+      c0.title = title; c0.address = address; c0.type = selType; c0.fov = selFov || "";
       c0.lat = num6(c.lat); c0.lng = num6(c.lng);
       c0.updatedAt = Date.now();
       code = c0.code;
@@ -1456,7 +1668,7 @@ $("#btnSubmit").addEventListener("click", () => {
     cancelEdit();
   } else {
     code = nextCode();
-    cameras.unshift({ id:uid(), code, title, type:selType, fov:selFov || "", lat:num6(c.lat), lng:num6(c.lng), at:Date.now() });
+    cameras.unshift({ id:uid(), code, title, address, type:selType, fov:selFov || "", lat:num6(c.lat), lng:num6(c.lng), at:Date.now() });
     toast("ثبت شد — کد دوربین: " + code);
     resetForm(false);       // پین موقت پاک می‌شود تا روی مارکر ثبت‌شده نیفتد
   }
@@ -1470,7 +1682,7 @@ function fmtDate(ts){
 }
 function textMatch(c){
   if(!fText) return true;
-  const hay = normText([c.title, c.fov, c.code, (TYPES[c.type] || TYPES.other).label,
+  const hay = normText([c.title, c.fov, c.code, c.address || "", (TYPES[c.type] || TYPES.other).label,
     coordStr(c.lat, c.lng), (+c.lat).toFixed(6), (+c.lng).toFixed(6)].join(" | "));
   return fText.split(" ").every(w => hay.includes(w));
 }
@@ -1536,6 +1748,7 @@ function renderList(){
       </div>
       <h3 class="slip-title">${esc(c.title)}</h3>
       ${c.fov ? `<div class="slip-meta">زاویه دید: ${esc(c.fov)}</div>` : ""}
+      ${c.address ? `<div class="slip-meta" style="font-weight:600">نشانی: ${esc(c.address)}</div>` : ""}
       <div class="slip-coord mono" dir="ltr">${coordStr(c.lat,c.lng)}</div>
       <div class="slip-times">${times}</div>
       <div class="slip-acts">
@@ -1612,15 +1825,15 @@ const stamp = () => new Date().toISOString().slice(0,10);
 $("#btnExportJson").addEventListener("click", () => {
   if(!cameras.length){ toast("داده‌ای برای خروجی گرفتن وجود ندارد."); return; }
   download(`cctv-backup-${stamp()}.json`, "application/json;charset=utf-8",
-    JSON.stringify({ app:"دفتر دوربین محله", version:3, appVersion:"0.3", home:{ city:HOME_NAME, lat:HOME.lat, lng:HOME.lng }, exported:new Date().toISOString(), cameras }, null, 2));
+    JSON.stringify({ app:"دیدبان", version:4, appVersion:"0.4", home:{ city:HOME_NAME, lat:HOME.lat, lng:HOME.lng }, exported:new Date().toISOString(), cameras }, null, 2));
   toast("فایل JSON ذخیره شد.");
 });
 $("#btnExportCsv").addEventListener("click", () => {
   if(!cameras.length){ toast("داده‌ای برای خروجی گرفتن وجود ندارد."); return; }
   // پیشوند ' جلوی فرمول‌نویسی در اکسل (= + - @) را می‌گیرد
   const q = v => { let s = String(v); if(/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-  const head = ["code","عنوان","cameraType","نوع دوربین","زاویه دید","عرض جغرافیایی","طول جغرافیایی","تاریخ ثبت","آخرین ویرایش"];
-  const rows = cameras.map(c => [q(c.code || ""), q(c.title), q(c.type), q((TYPES[c.type]||TYPES.other).label), q(c.fov || ""),
+  const head = ["code","عنوان","آدرس متنی","cameraType","نوع دوربین","زاویه دید","عرض جغرافیایی","طول جغرافیایی","تاریخ ثبت","آخرین ویرایش"];
+  const rows = cameras.map(c => [q(c.code || ""), q(c.title), q(c.address || ""), q(c.type), q((TYPES[c.type]||TYPES.other).label), q(c.fov || ""),
     (+c.lat).toFixed(6), (+c.lng).toFixed(6), q(fmtDate(c.at)), q(c.updatedAt ? fmtDate(c.updatedAt) : "")].join(","));
   download(`cctv-${stamp()}.csv`, "text/csv;charset=utf-8", "\uFEFF" + head.map(q).join(",") + "\r\n" + rows.join("\r\n"));
   toast("فایل CSV ذخیره شد.");
@@ -1776,8 +1989,8 @@ function setupPWA(){
     const big = drawIcon(512).toDataURL("image/png"), small = drawIcon(192).toDataURL("image/png");
     const page = location.origin + location.pathname;
     const mf = {
-      name:"دفتر دوربین محله — ثبت موقعیت دوربین‌های نظارتی", short_name:"دفتر دوربین",
-      description:"ثبت و نقشه‌برداری محل دوربین‌های نظارتی محله، بدون نیاز به کلید API",
+      name:"دیدبان — ثبت موقعیت دوربین‌های محله", short_name:"دیدبان",
+      description:"ثبت موقعیت و نقشه‌برداری دوربین‌های محله، بدون نیاز به کلید API",
       lang:"fa", dir:"rtl", id:page, start_url:page, scope:page.replace(/[^/]*$/, ""),
       display:"standalone", orientation:"portrait", background_color:"#F4F1EA", theme_color:"#F4F1EA",
       icons:[
