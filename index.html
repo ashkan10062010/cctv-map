@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
 <meta name="theme-color" content="#F4F1EA">
-<meta name="description" content="دیدبان — ثبت موقعیت دوربین‌های نظارتی، نقشه‌برداری دستی بدون نیاز به کلید API">
+<meta name="description" content="دیدبان — ثبت موقعیت دوربین‌های محله، نقشه‌برداری دستی بدون نیاز به کلید API">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="دیدبان">
@@ -18,10 +18,33 @@
 <title>دیدبان — ثبت موقعیت دوربین‌های محله</title>
 <style>
 :root{
+  /* ── حالت روشن (پالت دست‌نخورده) ── */
   --paper:#F4F1EA; --card:#FFFDF8; --ink:#1C1A17; --ink2:#6F6A60; --line:#D9D3C7;
   --orange:#E4572E; --cyan:#0F8B8D; --ochre:#B07D2B; --olive:#5E6B3A; --slate:#4A5B6B; --rose:#9B3A52;
   --bar:56px; --tabs:66px; --head:80px; --sx:14px;
   --tex:url("https://images.pexels.com/photos/7953157/pexels-photo-7953157.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940");
+  /* متغیرهای کمکی — مقدارهای روشن */
+  --elev:#FFFDF8; --ink3:#3c3832; --inv-bg:#1C1A17; --inv-fg:#FFFDF8;
+  --warn-bg:#FFF4EF; --err-bg:#FDF1F3; --info-bg:#E9F5F5; --danger-bg:#FDF6F7; --danger-line:#E4C3CB;
+  --press:#EFEAE0; --press2:#EAE5DA; --press3:#E6E0D3; --empty-bg:rgba(255,253,248,.6);
+  --tip-bg:#FFF4EF;
+  --shadow:rgba(28,26,23,.10); --shadow-2:rgba(28,26,23,.22); --shadow-3:rgba(28,26,23,.35);
+  --backdrop:rgba(28,26,23,.6);
+  --tex-op:.30; --tex-sheet-op:.26; --tex-slip-op:.22; --tex-panel-op:.24; --tex-blend:multiply;
+  --attr-bg:rgba(255,253,248,.82); --attr-fg:#4a463f;
+}
+/* ── حالت تاریک ─────────────────────────────────────── */
+[data-theme="dark"]{
+  --paper:#141311; --card:#1E1C19; --ink:#F3EFE6; --ink2:#B3ACA0; --line:#3A352F;
+  --orange:#F06A43; --cyan:#2BB5B8; --ochre:#D49B3E; --olive:#8FA05A; --slate:#7C93A8; --rose:#D4637E;
+  --elev:#26231F; --ink3:#CFC8BC; --inv-bg:#0E0D0C; --inv-fg:#F3EFE6;
+  --warn-bg:#2B2521; --err-bg:#2C1F23; --info-bg:#1B2A2B; --danger-bg:#2A1E22; --danger-line:#5A3540;
+  --press:#2E2A25; --press2:#332E28; --press3:#3A352F; --empty-bg:rgba(30,28,25,.55);
+  --tip-bg:#2B2521;
+  --shadow:rgba(0,0,0,.45); --shadow-2:rgba(0,0,0,.42); --shadow-3:rgba(0,0,0,.55);
+  --backdrop:rgba(8,7,6,.72);
+  --tex-op:.09; --tex-sheet-op:.08; --tex-slip-op:.07; --tex-panel-op:.08; --tex-blend:screen;
+  --attr-bg:rgba(20,19,17,.86); --attr-fg:#B3ACA0;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
@@ -39,7 +62,7 @@ a{color:inherit}
 /* حروف فارسی به‌هم‌پیوسته‌اند؛ فاصله‌گذاری زیاد اتصال‌ها را می‌شکند */
 .micro{font-size:10px;letter-spacing:.08em;font-weight:800;color:var(--ink2);line-height:1.6}
 .tex::before{content:"";position:absolute;inset:0;background-image:var(--tex);background-size:cover;
-  background-position:center;opacity:.30;mix-blend-mode:multiply;pointer-events:none;z-index:0}
+  background-position:center;opacity:var(--tex-op);mix-blend-mode:var(--tex-blend);pointer-events:none;z-index:0}
 .hidden{display:none!important}
 /* ─── شل برنامه ─────────────────────────────────────── */
 #app{position:fixed;inset:0;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
@@ -59,11 +82,11 @@ a{color:inherit}
   display:grid;place-items:center;font-size:13px;font-weight:700;padding:0 7px}
 main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 /* گذار نرم بین نماها: opacity + جابه‌جایی کوتاه روی لایهٔ GPU */
-.view{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(0,12px,0);
-  transition:opacity .26s cubic-bezier(.22,1,.36,1),transform .26s cubic-bezier(.22,1,.36,1),visibility 0s linear .26s;
+.view{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(0,16px,0);
+  transition:opacity .3s cubic-bezier(.22,1,.36,1),transform .34s cubic-bezier(.22,1,.36,1),visibility 0s linear .34s;
   will-change:opacity,transform}
 .view.active{opacity:1;visibility:visible;pointer-events:auto;transform:translate3d(0,0,0);
-  transition:opacity .26s cubic-bezier(.22,1,.36,1),transform .26s cubic-bezier(.22,1,.36,1),visibility 0s linear 0s}
+  transition:opacity .3s cubic-bezier(.22,1,.36,1),transform .34s cubic-bezier(.22,1,.36,1),visibility 0s linear 0s}
 /* ─── نقشه (پایین‌ترین لایه) ────────────────────────── */
 .map-wrap{position:absolute;inset:0;overflow:hidden;background:#0d0d0c}
 #map{position:absolute;inset:0;background:#0d0d0c;direction:ltr;z-index:1;isolation:isolate}
@@ -120,10 +143,10 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .notice .act-fix:active{opacity:.75}
 /* ─── برگهٔ پایین ──────────────────────────────────── */
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:1500;background:var(--card);border-top:1px solid var(--ink);
-  box-shadow:0 -18px 40px rgba(28,26,23,.22);display:flex;flex-direction:column;max-height:calc(100% - 6px);
+  box-shadow:0 -18px 40px var(--shadow-2);display:flex;flex-direction:column;max-height:calc(100% - 6px);
   transform:translateY(calc(100% - var(--head)));transition:transform .44s cubic-bezier(.16,1,.3,1);overflow:hidden}
 .sheet::before{content:"";position:absolute;inset:0;background-image:var(--tex);background-size:cover;
-  opacity:.26;mix-blend-mode:multiply;pointer-events:none}
+  opacity:var(--tex-sheet-op);mix-blend-mode:var(--tex-blend);pointer-events:none}
 .sheet.open{transform:translateY(0)}
 .sheet-head{position:relative;z-index:1;flex:0 0 auto;height:var(--head);padding:0 14px;display:flex;align-items:center;gap:12px;
   border-bottom:1px solid transparent;text-align:start;width:100%}
@@ -169,19 +192,21 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
   background:var(--card);display:grid;place-items:center;color:var(--ink);transition:transform .12s,background .14s}
 .addr-refresh:active{transform:scale(.93);background:#EFEAE0}
 .addr-refresh:disabled{opacity:.4}
-/* راهنمای انواع دوربین */
-.tgrid{display:grid;grid-template-columns:1fr;gap:10px}
+/* راهنمای انواع دوربین — بدون سرریز یا هم‌پوشانی متن */
+.tgrid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:14px;align-items:stretch}
 .tcard{background:var(--card);border:1px solid var(--ink);border-radius:8px;padding:11px 12px 10px;
-  box-shadow:3px 3px 0 rgba(28,26,23,.10)}
-.tcard-h{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+  box-shadow:3px 3px 0 var(--shadow);display:flex;flex-direction:column;height:100%;overflow:hidden;
+  min-width:0;transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s cubic-bezier(.22,1,.36,1)}
+.tcard-h{display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap}
 .tcard-h .dotc{width:11px;height:11px;border-radius:3px;flex:0 0 auto}
 .tcard-h b{font-size:14.5px;font-weight:800}
 .tcard-h .en{font-size:10px;font-weight:700;color:var(--ink2);letter-spacing:.06em;direction:ltr}
-.tcard dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:12.5px;line-height:1.85}
+.tcard dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;font-size:12.5px;line-height:1.85;flex:1 1 auto}
 .tcard dt{font-size:9.5px;font-weight:800;color:var(--ink2);letter-spacing:0;padding-top:3px;white-space:nowrap}
-.tcard dd{margin:0;font-weight:600;color:#3c3832}
-.tcard .tip{margin-top:8px;background:#FFF4EF;border-inline-start:3px solid var(--orange);border-radius:4px;
-  padding:6px 8px;font-size:12px;font-weight:700;line-height:1.8}
+.tcard dd{margin:0;font-weight:600;color:var(--ink3);min-width:0;overflow-wrap:anywhere}
+.tcard .tip{margin-top:auto;background:var(--tip-bg);border-inline-start:3px solid var(--orange);
+  border-radius:4px;padding:8px 9px;font-size:12px;font-weight:700;line-height:1.8;flex:0 0 auto;
+  overflow-wrap:anywhere;position:relative;z-index:1}
 .btn-ghost{background:var(--card);border:1.5px solid var(--ink);border-radius:8px;padding:10px 13px;
   font-size:13px;font-weight:700;line-height:1.3;transition:background .15s,transform .1s;white-space:nowrap;
   display:inline-flex;align-items:center;justify-content:center;gap:7px}
@@ -245,9 +270,14 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .fcount{font-size:12px;font-weight:700;color:var(--ink2);margin-top:4px}
 .fcount b{color:var(--ink)}
 .slip{position:relative;background:var(--card);border:1px solid var(--ink);border-radius:8px;padding:12px 13px;margin-bottom:12px;
-  box-shadow:3px 3px 0 rgba(28,26,23,.10)}
-.slip::after{content:"";position:absolute;inset:0;background-image:var(--tex);background-size:cover;opacity:.22;
-  mix-blend-mode:multiply;pointer-events:none;border-radius:8px}
+  box-shadow:3px 3px 0 var(--shadow);overflow:hidden;min-width:0;
+  transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s cubic-bezier(.22,1,.36,1)}
+.slip::after{content:"";position:absolute;inset:0;background-image:var(--tex);background-size:cover;opacity:var(--tex-slip-op);
+  mix-blend-mode:var(--tex-blend);pointer-events:none;border-radius:8px}
+@media (hover:hover){
+  .slip:hover{transform:translateY(-2px);box-shadow:4px 5px 0 var(--shadow)}
+  .tcard:hover{transform:translateY(-2px);box-shadow:4px 5px 0 var(--shadow)}
+}
 .slip>*{position:relative;z-index:1}
 .slip-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
 .badge{display:inline-flex;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--ink);
@@ -272,10 +302,11 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .empty h3{margin:12px 0 6px;font-size:17px;font-weight:800}
 .empty p{margin:0;font-size:13px;color:var(--ink2);font-weight:600;line-height:1.9}
 .empty .btn-primary{margin-top:14px}
-.panel{position:relative;background:var(--card);border:1px solid var(--ink);border-radius:8px;padding:14px;margin-bottom:14px;overflow:hidden}
-.panel::before{content:"";position:absolute;inset:0;background-image:var(--tex);background-size:cover;opacity:.24;
-  mix-blend-mode:multiply;pointer-events:none}
-.panel>*{position:relative;z-index:1}
+.panel{position:relative;background:var(--card);border:1px solid var(--ink);border-radius:8px;padding:14px;margin-bottom:14px;
+  overflow:hidden;min-width:0}
+.panel::before{content:"";position:absolute;inset:0;background-image:var(--tex);background-size:cover;opacity:var(--tex-panel-op);
+  mix-blend-mode:var(--tex-blend);pointer-events:none}
+.panel>*{position:relative;z-index:1;min-width:0}
 .panel-h{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
 .panel-h h3{margin:0;font-size:15.5px;font-weight:800}
 .panel-h .num{font-size:11px;font-weight:700;color:var(--orange)}
@@ -297,16 +328,20 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
   padding:1px 6px;border-radius:4px;direction:ltr;display:inline-block}
 .docs li{margin-bottom:5px}
 /* ─── تب‌ها ────────────────────────────────────────── */
-.tabbar{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);
+.tabbar{position:relative;flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);
   border-top:1px solid var(--ink);z-index:1600;padding-bottom:env(safe-area-inset-bottom)}
+/* نشانگر مشترکِ سُرخورده — جایگزین خط جداگانهٔ هر تب */
+.tab-indicator{position:absolute;left:0;top:0;height:3px;width:0;border-radius:0 0 4px 4px;
+  background:var(--orange);pointer-events:none;z-index:1;
+  transition:transform .34s cubic-bezier(.22,1,.36,1),width .34s cubic-bezier(.22,1,.36,1);
+  will-change:transform,width}
 .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   height:var(--tabs);color:var(--ink2);font-size:11px;font-weight:700;transition:color .18s;
   white-space:nowrap;padding:0 2px;min-width:0}
-.tab::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:transparent;transition:background .18s}
 .tab.on{color:var(--ink)}
-.tab.on::before{background:var(--orange)}
 .tab.on .tab-ic{transform:translateY(-1px)}
-.tab-ic{transition:transform .18s}
+.tab-ic{transition:transform .22s cubic-bezier(.22,1,.36,1)}
+.tab:active .tab-ic{transform:scale(.9)}
 .tab .badge-n{position:absolute;top:8px;inset-inline-start:calc(50% + 8px);background:var(--orange);color:#fff;
   font-size:9.5px;font-weight:800;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;padding:0 4px}
 /* ─── Toast ────────────────────────────────────────── */
@@ -318,12 +353,12 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 /* ─── مودال تأیید درون‌برنامه‌ای ───────────────────── */
 .modal-root{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;
   padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
-.modal-backdrop{position:absolute;inset:0;background:rgba(28,26,23,.6);backdrop-filter:blur(2px);animation:fadeIn .2s ease both}
-.modal{position:relative;width:100%;max-width:430px;max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--card);
-  border:1.5px solid var(--ink);border-radius:10px;box-shadow:6px 6px 0 rgba(28,26,23,.35);padding:18px 18px 16px;
-  animation:rise .3s cubic-bezier(.16,1,.3,1) both}
+.modal-backdrop{position:absolute;inset:0;background:var(--backdrop);backdrop-filter:blur(3px);animation:fadeIn .28s ease both}
+.modal{position:relative;width:100%;max-width:430px;max-height:calc(100dvh - 32px);overflow-y:auto;overflow-x:hidden;
+  background:var(--card);border:1.5px solid var(--ink);border-radius:10px;box-shadow:6px 6px 0 var(--shadow-3);
+  padding:18px 18px 16px;animation:rise .42s cubic-bezier(.22,1,.36,1) both}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.955)}to{opacity:1;transform:none}}
 .modal-head{display:flex;gap:12px;align-items:flex-start}
 .modal-icon{flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--paper);
   border:1.5px solid var(--ink);color:var(--ink)}
@@ -387,7 +422,78 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 @media (min-width:900px){
   .tgrid{grid-template-columns:1fr 1fr}
 }
+/* ═══════ حالت تاریک — اصلاح رنگ‌های ثابت ═══════ */
+[data-theme="dark"] .coordbig,[data-theme="dark"] .slip-coord,[data-theme="dark"] .pop-coord,
+[data-theme="dark"] #toast,[data-theme="dark"] .docs code{background:var(--inv-bg);color:var(--inv-fg)}
+[data-theme="dark"] .coordbig .val{color:var(--inv-fg)}
+[data-theme="dark"] .notice.warn{background:var(--warn-bg)}
+[data-theme="dark"] .notice.err{background:var(--err-bg)}
+[data-theme="dark"] .modal-icon.danger{background:var(--err-bg)}
+[data-theme="dark"] .modal-icon.info{background:var(--info-bg)}
+[data-theme="dark"] .btn-wide.danger{background:var(--danger-bg);border-color:var(--danger-line)}
+[data-theme="dark"] .act.danger{border-color:var(--danger-line)}
+[data-theme="dark"] .tcard .tip{background:var(--tip-bg)}
+[data-theme="dark"] .empty{background:var(--empty-bg)}
+[data-theme="dark"] .modal p,[data-theme="dark"] .tcard dd{color:var(--ink3)}
+[data-theme="dark"] .field input::placeholder,[data-theme="dark"] .searchbox input::placeholder{color:var(--ink2);opacity:.75}
+[data-theme="dark"] .btn-ghost:active,[data-theme="dark"] .addr-refresh:active,[data-theme="dark"] .btn-wide:active{background:var(--press)}
+[data-theme="dark"] .act:active,[data-theme="dark"] .pop-acts button:active,[data-theme="dark"] .pop-acts a:active{background:var(--press2)}
+[data-theme="dark"] .searchbox .clr:active{background:var(--press3)}
+[data-theme="dark"] .layer-toggle{background:rgba(20,19,17,.95)}
+[data-theme="dark"] .tool{background:rgba(30,28,25,.95);color:var(--ink)}
+[data-theme="dark"] .tool.gps{color:#08201F}
+[data-theme="dark"] .btn-cyan{color:#08201F;box-shadow:0 4px 0 #146B6D}
+[data-theme="dark"] .leaflet-control-attribution{background:var(--attr-bg)!important;color:var(--attr-fg)!important}
+[data-theme="dark"] .leaflet-control-attribution a{color:var(--attr-fg)!important}
+[data-theme="dark"] .pinhint,[data-theme="dark"] .slip-times,[data-theme="dark"] .fcount{color:var(--ink2)}
+[data-theme="dark"] .grab{background:var(--line)}
+[data-theme="dark"] .notice .act-fix{background:var(--inv-bg);color:var(--inv-fg)}
+[data-theme="dark"] .link-map:active{background:var(--press)}
+[data-theme="dark"] .searchbox,[data-theme="dark"] .modal-extra{background:var(--elev)}
+[data-theme="dark"] .field input{background:var(--elev);border-radius:4px 4px 0 0;padding-inline:6px}
+[data-theme="dark"] .field input:focus{background:#2C2925}
+/* ─── نشانگر شمال و کلید پویه ─── */
+.compass{position:absolute;left:10px;bottom:calc(130px + env(safe-area-inset-bottom));z-index:1300;
+  width:46px;height:46px;border-radius:50%;padding:0;background:rgba(28,26,23,.86);
+  border:1px solid rgba(255,253,248,.5);box-shadow:0 6px 16px rgba(0,0,0,.3);
+  display:grid;place-items:center;transition:transform .18s cubic-bezier(.22,1,.36,1),background .18s}
+.compass:active{transform:scale(.92)}
+.compass svg{display:block}
+.compass-n{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:var(--orange);color:#fff;
+  font-size:9.5px;font-weight:800;line-height:1.5;padding:0 5px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+@media (min-width:900px){ .compass{bottom:20px;left:20px} }
+.theme-btn{position:relative;flex:0 0 auto;width:34px;height:34px;border-radius:9px;background:var(--card);
+  border:1px solid var(--ink);display:grid;place-items:center;color:var(--ink);
+  transition:transform .18s cubic-bezier(.22,1,.36,1),background .16s}
+.theme-btn:active{transform:scale(.92)}
+.theme-btn .ic-sun{display:none}
+[data-theme="dark"] .theme-btn .ic-moon{display:none}
+[data-theme="dark"] .theme-btn .ic-sun{display:block}
+.brand>div{min-width:0}
+.brand .sub{overflow:hidden;text-overflow:ellipsis;max-width:54vw}
+.bar-right{flex:0 0 auto}
+/* ═══════ صیقل انیمیشن‌ها ═══════ */
+.notice{animation:noticeIn .32s cubic-bezier(.22,1,.36,1) both}
+@keyframes noticeIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.btn-ghost,.btn-wide,.chip,.fchip,.act,.layer-btn,.tool,.addr-refresh,.mbtn{
+  transition:background .16s ease,color .16s ease,transform .16s cubic-bezier(.22,1,.36,1),
+             box-shadow .16s ease,border-color .16s ease}
+.layer-btn{transition:background .22s cubic-bezier(.22,1,.36,1),color .22s cubic-bezier(.22,1,.36,1)}
+.sheet{transition:transform .46s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion:reduce){
+  .tab-indicator,.notice,.modal,.modal-backdrop{transition:none!important;animation:none!important}
+}
 </style>
+<script>
+/* انتخاب پویه (تم) پیش از اولین رندر — بدون چشمک زدن صفحه */
+(function(){
+  try{
+    var t = localStorage.getItem("didban_theme_v1");
+    if(t !== "dark" && t !== "light") t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  }catch(e){ document.documentElement.setAttribute("data-theme", "light"); }
+})();
+</script>
 </head>
 <body>
 <div id="app">
@@ -401,12 +507,16 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
       </svg>
       <div>
         <h1>دیدبان</h1>
-        <span class="sub">ثبت موقعیت دوربین‌های نظارتی · نسخهٔ ۰٫۴</span>
+        <span class="sub">ثبت موقعیت دوربین‌های محله · نسخهٔ ۰٫۵</span>
       </div>
     </div>
     <div class="bar-right">
       <span class="pill" id="netPill"><i class="dot"></i><span id="netTxt">آنلاین</span></span>
       <span class="count-chip mono" id="countPill">۰</span>
+      <button class="theme-btn" id="btnTheme" type="button" aria-label="تغییر حالت روشن و تاریک" title="حالت روشن / تاریک" aria-pressed="false">
+        <svg class="ic-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>
+        <svg class="ic-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></svg>
+      </button>
     </div>
   </header>
   <main>
@@ -437,6 +547,17 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
             </svg>
           </button>
         </div>
+        <!-- نشانگر شمال -->
+        <button class="compass" id="btnCompass" type="button" aria-label="نشانگر شمال" title="شمال">
+          <span class="compass-n">ش</span>
+          <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+            <g id="compassRose" style="transform-origin:15px 15px;transition:transform .45s cubic-bezier(.22,1,.36,1)">
+              <path d="M15 3.4 L18.6 15 L15 12.4 L11.4 15 Z" fill="#E4572E"/>
+              <path d="M15 26.6 L11.4 15 L15 17.6 L18.6 15 Z" fill="#FFFDF8" opacity=".85"/>
+            </g>
+            <circle cx="15" cy="15" r="1.7" fill="#FFFDF8"/>
+          </svg>
+        </button>
         <div class="notices" id="notices"></div>
         <div class="reticle" id="reticle">
           <svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true">
@@ -626,8 +747,14 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           <div class="kv"><span>آخرین ثبت</span><b id="statLast">—</b></div>
           <div class="kv"><span>فضای مصرفی (LocalStorage)</span><b class="mono" id="statSize">۰ KB</b></div>
           <div class="kv"><span>ذخیره‌سازی خودکار</span><b style="color:var(--cyan)">فعال</b></div>
-          <div class="kv"><span>نسخهٔ برنامه</span><b>۰٫۴</b></div>
+          <div class="kv"><span>نسخهٔ برنامه</span><b>۰٫۵</b></div>
           <div class="kv"><span>نام برنامه</span><b>دیدبان</b></div>
+          <div class="kv"><span>حالت نمایش</span>
+            <b style="display:flex;gap:8px;align-items:center;justify-content:flex-end">
+              <span id="statTheme">روشن</span>
+              <button type="button" class="btn-ghost small" id="btnThemeBackup">تغییر حالت</button>
+            </b>
+          </div>
           <div class="kv"><span>مکان پیش‌فرض نقشه</span><b>کاشان</b></div>
           <button class="btn-wide danger" id="btnClear" style="margin-top:12px">
             <span>پاک کردن همه دوربین‌ها<small>پس از تأیید، تمام داده‌ها حذف می‌شود</small></span>
@@ -751,6 +878,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
               <li>مکان پیش‌فرض نقشه <b>کاشان</b> (<code>33.985000, 51.410000</code>) است؛ تا دریافت GPS، نقشه همان‌جا نمایش داده می‌شود.</li>
               <li>دریافت GPS فقط روی <code>HTTPS</code> یا <code>localhost</code> کار می‌کند.</li>
               <li>اگر دقت GPS بدتر از ۳۰ متر باشد، هشدار نارنجی و پایش زنده فعال می‌شود (داخل ساختمان یا VPN).</li>
+              <li><b>حالت نمایش:</b> با دکمهٔ کنار نام «دیدبان» در نوار بالا یا دکمهٔ «تغییر حالت» در برگهٔ پشتیبان، بین حالت <b>روشن</b> و <b>تاریک</b> جابه‌جا شوید. انتخاب شما ذخیره می‌شود و در نخستین بازدید، هم‌راستای سیستم‌عامل انتخاب می‌شود.</li>
               <li>داده‌ها فقط در همین مرورگر ذخیره می‌شوند؛ پیش از تعویض گوشی حتماً خروجی JSON بگیرید.</li>
             </ul>
           </div>
@@ -760,6 +888,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
   </main>
   <!-- ══ تب‌ها ══ -->
   <nav class="tabbar" role="tablist">
+    <span class="tab-indicator" id="tabInd" aria-hidden="true"></span>
     <button class="tab on" data-view="map" role="tab" aria-selected="true">
       <span class="tab-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4-6 2.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/></svg></span>
       نقشه
@@ -1825,7 +1954,7 @@ const stamp = () => new Date().toISOString().slice(0,10);
 $("#btnExportJson").addEventListener("click", () => {
   if(!cameras.length){ toast("داده‌ای برای خروجی گرفتن وجود ندارد."); return; }
   download(`cctv-backup-${stamp()}.json`, "application/json;charset=utf-8",
-    JSON.stringify({ app:"دیدبان", version:4, appVersion:"0.4", home:{ city:HOME_NAME, lat:HOME.lat, lng:HOME.lng }, exported:new Date().toISOString(), cameras }, null, 2));
+    JSON.stringify({ app:"دیدبان", version:5, appVersion:"0.5", home:{ city:HOME_NAME, lat:HOME.lat, lng:HOME.lng }, exported:new Date().toISOString(), cameras }, null, 2));
   toast("فایل JSON ذخیره شد.");
 });
 $("#btnExportCsv").addEventListener("click", () => {
@@ -1948,9 +2077,65 @@ function switchView(name){
   if(name === "map") setTimeout(() => map.invalidateSize({animate:false}), 60);
   if(name === "list") renderList();
   if(name === "backup") renderStats();
+  moveIndicator();                 // هم‌زمانی نشانگر با تب فعال
   window.scrollTo(0,0);
 }
 $$(".tab").forEach(t => t.addEventListener("click", () => switchView(t.dataset.view)));
+/* ── نشانگر سُرخوردهٔ تب‌ها ─────────────────────────── */
+function moveIndicator(){
+  const bar = document.querySelector(".tabbar");
+  const ind = document.getElementById("tabInd");
+  const act = document.querySelector(".tab.on");
+  if(!bar || !ind || !act) return;
+  const w = act.offsetWidth;
+  if(!w) return;
+  const first = !ind.style.width;                              // نخستین جای‌گذاری بدون انیمیشن
+  if(first) ind.style.transition = "none";
+  ind.style.width = w + "px";                                  // عرض = عرض همان تب
+  ind.style.transform = "translateX(" + act.offsetLeft + "px)"; // مختصات فیزیکی → در RTL و LTR درست است
+  if(first){ void ind.offsetWidth; ind.style.transition = ""; }
+}
+/* ── پویه (تم) روشن / تاریک ───────────────────────── */
+const THEME_KEY = "didban_theme_v1";
+let theme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+function applyTheme(t, persist){
+  theme = t === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", theme);
+  const b = document.getElementById("btnTheme");
+  if(b) b.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", theme === "dark" ? "#141311" : "#F4F1EA");
+  const st = document.getElementById("statTheme");
+  if(st) st.textContent = theme === "dark" ? "تاریک" : "روشن";
+  if(persist){ try{ localStorage.setItem(THEME_KEY, theme); }catch(e){} }
+}
+function toggleTheme(){
+  applyTheme(theme === "dark" ? "light" : "dark", true);
+  toast(theme === "dark" ? "حالت تاریک فعال شد." : "حالت روشن فعال شد.");
+}
+["btnTheme", "btnThemeBackup"].forEach(id => {
+  const el = document.getElementById(id);
+  if(el) el.addEventListener("click", toggleTheme);
+});
+/* ── نشانگر شمال ───────────────────────────────────── */
+function syncCompass(){
+  const rose = document.getElementById("compassRose");
+  if(!rose || !map.getBearing) return;
+  const b = map.getBearing() || 0;                 // چرخش نقشه (در صورت پشتیبانی) — پیش‌فرض ۰
+  rose.style.transform = "rotate(" + (-b) + "deg)";
+}
+const btnCompass = document.getElementById("btnCompass");
+if(btnCompass) btnCompass.addEventListener("click", () => {
+  const b = (map.getBearing && map.getBearing()) || 0;
+  if(Math.abs(b) > 0.1){
+    if(map.setBearing) map.setBearing(0);
+    syncCompass();
+    toast("نقشه به سمت شمال بازگشت؛ شمال در بالای نقشه است.");
+  } else {
+    toast("شمال در بالای نقشه قرار دارد");
+  }
+});
+map.on("zoom move", syncCompass);
 /* ── وضعیت شبکه ────────────────────────────────────── */
 function netStatus(){
   const on = navigator.onLine !== false;
@@ -2027,7 +2212,14 @@ readTicker();
 netStatus();
 setupPWA();
 cleanupOldSW();
-window.addEventListener("resize", () => map.invalidateSize({animate:false}));
+applyTheme(theme, false);
+moveIndicator();
+syncCompass();
+if(document.fonts && document.fonts.ready && document.fonts.ready.then){
+  document.fonts.ready.then(moveIndicator).catch(() => {});
+}
+setTimeout(moveIndicator, 400);
+window.addEventListener("resize", () => { map.invalidateSize({animate:false}); moveIndicator(); });
 setTimeout(() => map.invalidateSize({animate:false}), 300);
 // بدون پرش خودکار به مکان کش‌شدهٔ IP — فقط یک راهنمای غیرتحریکی
 notice("gps",
