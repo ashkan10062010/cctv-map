@@ -71,6 +71,7 @@ a{color:inherit}
 .appbar>*{position:relative;z-index:1}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
 .brand svg{flex:0 0 auto}
+.brand-mark .core{fill:var(--orange)}          /* هستهٔ نارنجی در هر دو حالت روشن و تاریک */
 .brand h1{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
 .brand .sub{display:block;font-size:9.5px;letter-spacing:.05em;font-weight:700;color:var(--ink2);white-space:nowrap}
 .bar-right{margin-inline-start:auto;display:flex;align-items:center;gap:7px}
@@ -519,8 +520,121 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .layer-btn{transition:background .22s cubic-bezier(.22,1,.36,1),color .22s cubic-bezier(.22,1,.36,1)}
 .sheet{transition:transform .46s cubic-bezier(.22,1,.36,1)}
 @media (prefers-reduced-motion:reduce){
-  .tab-indicator,.notice,.modal,.modal-backdrop{transition:none!important;animation:none!important}
+  .tab-indicator,.notice,.modal,.modal-backdrop,.dd-menu,.auth-card{transition:none!important;animation:none!important}
 }
+/* ═══════ v0.۷ — گذار نرم بین پویه‌ها ═══════ */
+@media (prefers-reduced-motion:no-preference){
+  html,body,.appbar,.tabbar,.panel,.slip,.tcard,.modal,.notice,.chip,.fchip,.qchip,.badge,.code-tag,.empty,
+  .btn-ghost,.btn-wide,.act,.tab,.searchbox,.sortbox,.quick-toggle,.field input,.icon-btn,.addr-refresh,
+  .theme-btn,.dd-btn,.dd-menu,.healthbar,.near,.link-map,.mbtn,.layer-btn,.tool,.compass,.compass-read,
+  .compass-state,.pill,.count-chip,.tcard .tip,.pop-acts button,.pop-acts a,.shared-item,.auth-card{
+    transition:background-color .32s ease,color .28s ease,border-color .28s ease,fill .28s ease,stroke .28s ease,
+               transform .18s cubic-bezier(.22,1,.36,1),box-shadow .2s ease}
+}
+/* ═══════ کنتراست متن و پنجرهٔ بازشو در حالت تاریک ═══════ */
+[data-theme="dark"] .leaflet-popup-content,[data-theme="dark"] .pop-t,[data-theme="dark"] .pop-row,
+[data-theme="dark"] .pop-row .micro,[data-theme="dark"] .pop-coord,
+[data-theme="dark"] .modal p,[data-theme="dark"] .modal-extra,[data-theme="dark"] .modal-extra .row,
+[data-theme="dark"] .slip-meta,[data-theme="dark"] .slip-times,[data-theme="dark"] .kv,[data-theme="dark"] .docs,
+[data-theme="dark"] .note,[data-theme="dark"] .btn-wide small,[data-theme="dark"] .quick-toggle small,
+[data-theme="dark"] .tcard dt,[data-theme="dark"] .tcard dd,[data-theme="dark"] .fcount,
+[data-theme="dark"] .addr-status,[data-theme="dark"] .slip-title,[data-theme="dark"] .empty h3,
+[data-theme="dark"] .empty p,[data-theme="dark"] .shared-meta,[data-theme="dark"] .docs li{color:var(--ink)}
+[data-theme="dark"] .pop-coord,[data-theme="dark"] .slip-coord{background:var(--inv-bg);color:var(--inv-fg)}
+/* ═══════ دکمهٔ GPS: آبی در هر دو حالت ═══════ */
+[data-theme="dark"] .tool.gps{background:var(--cyan);border-color:#1E7F81;color:#08201F}
+[data-theme="dark"] .btn-cyan{background:var(--cyan);color:#08201F;box-shadow:0 4px 0 #16787A}
+/* ═══════ نشان خالی در حالت تاریک ═══════ */
+.empty .es-ring{stroke:var(--ink2)}
+.empty .es-core{stroke:var(--orange)}
+.empty .es-tick{stroke:var(--ink2)}
+[data-theme="dark"] .empty .es-ring,[data-theme="dark"] .empty .es-tick{stroke:rgba(243,239,230,.32)}
+[data-theme="dark"] .empty .es-core{stroke:#F06A43}
+/* ═══════ منوی کشویی سفارشی (نوع و زاویه دید) ═══════ */
+.dd{position:relative}
+.dd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);
+  border:1.5px solid var(--ink);border-radius:9px;padding:10px 12px;min-height:48px;font-size:15px;font-weight:800;
+  text-align:start;color:var(--ink)}
+.dd-btn:active{transform:scale(.99)}
+.dd.open .dd-btn{border-color:var(--orange);background:var(--elev)}
+.dd-val{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-val .swatch{width:11px;height:11px;border-radius:50%;flex:0 0 auto;background:var(--line)}
+.dd-caret{flex:0 0 auto;transition:transform .22s cubic-bezier(.22,1,.36,1)}
+.dd.open .dd-caret{transform:rotate(180deg)}
+.dd-menu{position:absolute;top:calc(100% + 6px);inset-inline:0;z-index:70;background:var(--card);
+  border:1.5px solid var(--ink);border-radius:10px;padding:8px;box-shadow:0 14px 30px rgba(0,0,0,.3);
+  flex-direction:column;gap:6px;max-height:272px;overflow-y:auto;transform-origin:top center;
+  animation:ddIn .2s cubic-bezier(.22,1,.36,1) both}
+.dd-menu[hidden]{display:none!important}
+.dd-menu .chip{margin:0}
+@keyframes ddIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+.dd-hint{font-size:10px;font-weight:800;color:var(--ink2);padding:2px 4px 4px;letter-spacing:.05em;
+  width:100%;flex:0 0 auto;border-bottom:1px dashed var(--line);margin-bottom:2px}
+.dd-menu .chip{width:100%;justify-content:flex-start;border-radius:8px;min-height:44px;text-align:start}
+.dd-menu .chip .dd-deg{margin-inline-start:auto;font-size:11.5px;font-weight:800;color:var(--ink2);direction:ltr}
+.dd-menu .chip.on .dd-deg{color:var(--paper)}
+/* ═══════ دروازهٔ ورود ═══════ */
+.auth{position:fixed;inset:0;z-index:4000;display:flex;align-items:flex-start;justify-content:center;padding:18px;
+  background:var(--paper);overflow-y:auto;overscroll-behavior:contain}
+.auth::before{content:"";position:absolute;inset:0;background-image:var(--tex);background-size:cover;
+  opacity:var(--tex-op);mix-blend-mode:var(--tex-blend);pointer-events:none}
+.auth-card{position:relative;width:100%;max-width:430px;margin:auto;background:var(--card);border:1.5px solid var(--ink);
+  border-radius:14px;box-shadow:8px 8px 0 var(--shadow);padding:20px 18px;
+  animation:rise .4s cubic-bezier(.22,1,.36,1) both}
+.auth-brand{display:flex;align-items:center;gap:10px;margin-bottom:14px;color:var(--ink)}
+.auth-brand h1{margin:0;font-size:20px;font-weight:800;line-height:1.4}
+.auth-brand .sub{display:block;font-size:10.5px;font-weight:700;color:var(--ink2)}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--paper);border:1.5px solid var(--line);
+  border-radius:10px;padding:4px;margin-bottom:14px}
+.auth-tab{padding:10px 8px;border-radius:7px;font-size:14px;font-weight:800;color:var(--ink2);min-height:44px;
+  transition:background .2s ease,color .2s ease}
+.auth-tab.on{background:var(--ink);color:var(--paper)}
+.auth-field{display:block;margin-bottom:10px}
+.auth-field .micro{display:block;margin-bottom:3px}
+.auth-field input{width:100%;background:var(--elev);border:1.5px solid var(--line);border-radius:8px;padding:11px 12px;
+  font-size:16px;font-weight:600;outline:none;color:var(--ink)}
+.auth-field input:focus{border-color:var(--orange)}
+.auth-err{color:var(--rose);font-size:12.5px;font-weight:800;margin:2px 0 8px;display:none;line-height:1.8}
+.auth-err.show{display:block}
+.auth-row{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.auth-alt{display:flex;gap:8px;margin-top:10px}
+.auth-alt .btn-ghost{flex:1}
+.auth-note{margin:14px 0 0;font-size:11px;font-weight:600;color:var(--ink2);line-height:1.95;
+  border-top:1px dashed var(--line);padding-top:10px}
+.auth-otp{background:var(--info-bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;
+  font-weight:700;margin-bottom:10px;line-height:1.9;color:var(--ink)}
+.auth-otp b{color:var(--cyan);font-size:16px;letter-spacing:.12em;direction:ltr;display:inline-block}
+.auth-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.auth-foot .micro{letter-spacing:0}
+/* ═══════ تصویرسازی انواع دوربین ═══════ */
+.tcard-art{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.tcard-art svg{flex:0 0 auto;display:block}
+.tcard-art .art-note{font-size:10px;font-weight:800;color:var(--ink2);letter-spacing:.04em}
+/* ═══════ دوربین‌های دیگران ═══════ */
+.shared-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.shared-bar .searchbox{flex:1 1 190px;min-height:44px}
+.shared-bar select{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;
+  font-size:13px;font-weight:700;color:var(--ink);min-height:44px;outline:none}
+.shared-form{display:grid;grid-template-columns:1fr;gap:8px;background:var(--paper);border:1px dashed var(--line);
+  border-radius:9px;padding:10px;margin-bottom:12px}
+.shared-form .field input{background:var(--elev);border:1.5px solid var(--line);border-radius:7px;padding:9px 10px}
+.shared-item{background:var(--card);border:1px solid var(--ink);border-radius:9px;padding:10px 11px;margin-bottom:10px;
+  box-shadow:3px 3px 0 var(--shadow)}
+.shared-item h4{margin:0 0 4px;font-size:14px;font-weight:800;color:var(--ink)}
+.shared-meta{font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.95;margin-bottom:8px}
+.shared-acts{display:flex;gap:6px;flex-wrap:wrap}
+.shared-acts .act{flex:1 1 92px}
+.shared-empty{font-size:12.5px;font-weight:700;color:var(--ink2);text-align:center;padding:20px 10px;
+  border:1.5px dashed var(--line);border-radius:9px;line-height:1.9}
+.shared-limits{font-size:11px;font-weight:700;color:var(--ink2);line-height:1.9;margin-top:8px}
+.preview-bar{position:absolute;top:calc(62px + env(safe-area-inset-top));left:10px;right:10px;z-index:1450;
+  background:var(--inv-bg);color:var(--inv-fg);border:1px solid var(--ink);border-radius:8px;padding:8px 11px;
+  font-size:12.5px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.35);display:none;align-items:center;gap:9px}
+.preview-bar.show{display:flex}
+.preview-bar .pb-bar{flex:1;height:5px;border-radius:3px;background:rgba(128,128,128,.4);overflow:hidden}
+.preview-bar .pb-bar i{display:block;height:100%;width:100%;background:var(--orange);transform-origin:right center;
+  animation:pbRun 7s linear both}
+@keyframes pbRun{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 </style>
 <script>
 /* انتخاب پویه (تم) پیش از اولین رندر — بدون چشمک زدن صفحه */
@@ -534,6 +648,47 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 </script>
 </head>
 <body>
+<!-- ══ دروازهٔ ورود — ورود / ثبت‌نام / کد تأیید / مهمان (v0.۷) ══ -->
+<div class="auth" id="authGate" dir="rtl" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <svg class="brand-mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <circle cx="17" cy="17" r="13" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <circle cx="17" cy="17" r="5.5" class="core"/>
+        <path d="M17 0v7M17 27v7M0 17h7M27 17h7" stroke="currentColor" stroke-width="2.2"/>
+      </svg>
+      <div>
+        <h1 id="authTitle">دیدبان</h1>
+        <span class="sub">ثبت موقعیت دوربین‌های محله · نسخهٔ ۰٫۷</span>
+      </div>
+    </div>
+    <div class="auth-tabs" role="tablist" aria-label="حالت ورود">
+      <button type="button" class="auth-tab on" data-auth="login" role="tab" aria-selected="true">ورود</button>
+      <button type="button" class="auth-tab" data-auth="register" role="tab" aria-selected="false">ثبت‌نام</button>
+    </div>
+    <div class="auth-otp hidden" id="authOtpBox">
+      بدون سرویس ایمیل واقعی، کد تأیید آزمایشی همین‌جا نمایش داده می‌شود:
+      <b id="authOtpCode">—</b>
+    </div>
+    <label class="auth-field" id="fUserWrap"><span class="micro">نام کاربری یا ایمیل</span>
+      <input id="authUser" autocomplete="username" placeholder="ali@example.com" dir="ltr"></label>
+    <label class="auth-field hidden" id="fEmailWrap"><span class="micro">ایمیل (برای دریافت کد تأیید)</span>
+      <input id="authEmail" type="email" autocomplete="email" placeholder="ali@example.com" dir="ltr"></label>
+    <label class="auth-field hidden" id="fPassWrap"><span class="micro">گذرواژه</span>
+      <input id="authPass" type="password" autocomplete="current-password" placeholder="حداقل ۶ نویسه" dir="ltr"></label>
+    <label class="auth-field hidden" id="fCodeWrap"><span class="micro">کد تأیید ایمیل (۶ رقمی)</span>
+      <input id="authCode" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" dir="ltr" maxlength="6"></label>
+    <div class="auth-err" id="authErr"></div>
+    <div class="auth-row">
+      <button type="button" class="btn-primary" id="authSubmit">ورود</button>
+    </div>
+    <div class="auth-alt">
+      <button type="button" class="btn-ghost" id="btnOtpMode">ورود با کد تأیید</button>
+      <button type="button" class="btn-ghost" id="btnGuest">ورود مهمان</button>
+    </div>
+    <p class="auth-note">⚠ <b>نکتهٔ فنی:</b> ارسال واقعی ایمیل (OTP) و ذخیرهٔ چندکاربرهٔ مشترک نیازمند یک بک‌اند/سرویس احراز هویت مانند <b>Supabase</b> یا <b>Firebase</b> است. این نسخه یک <b>جریان کاربر-کناری (mock)</b> کامل و قابل آزمایش دارد: ساخت حساب، ورود با گذرواژه یا کد تأیید، و حالت مهمان — همه در همین مرورگر ذخیره می‌شوند.</p>
+  </div>
+</div>
 <div id="app">
   <!-- ══ نوار بالا ══ -->
   <header class="appbar tex">
@@ -545,10 +700,11 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
       </svg>
       <div>
         <h1>دیدبان</h1>
-        <span class="sub">ثبت موقعیت دوربین‌های محله · نسخهٔ ۰٫۶</span>
+        <span class="sub">ثبت موقعیت دوربین‌های محله · نسخهٔ ۰٫۷</span>
       </div>
     </div>
     <div class="bar-right">
+      <span class="pill hidden" id="guestPill" title="حالت مهمان"><i class="dot" style="background:var(--ochre)"></i><span id="guestTxt">مهمان</span></span>
       <span class="pill" id="netPill"><i class="dot"></i><span id="netTxt">آنلاین</span></span>
       <span class="count-chip mono" id="countPill">۰</span>
       <button class="theme-btn" id="btnTheme" type="button" aria-label="تغییر حالت روشن و تاریک" title="حالت روشن / تاریک" aria-pressed="false">
@@ -599,6 +755,10 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           </button>
           <span class="compass-read mono" id="compassRead" aria-live="polite">—</span>
           <span class="compass-state" id="compassState">در انتظار</span>
+        </div>
+        <div class="preview-bar" id="previewBar" role="status">
+          <span id="previewTxt">پیش‌نمایش…</span>
+          <span class="pb-bar"><i id="previewTick"></i></span>
         </div>
         <div class="notices" id="notices"></div>
         <div class="reticle" id="reticle">
@@ -694,29 +854,43 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           <!-- ۰۳ نوع -->
           <div class="fsec">
             <div class="fsec-h"><span class="num mono">03</span><span class="micro">نوع دوربین — الزامی</span><span class="rule"></span></div>
-            <div class="chips" id="typeChips">
-              <button class="chip" data-type="bullet"><i></i>بولت</button>
-              <button class="chip" data-type="dome"><i></i>دام</button>
-              <button class="chip" data-type="ptz"><i></i>چرخشی / PTZ</button>
-              <button class="chip" data-type="pano"><i></i>پانوراما / ۳۶۰</button>
-              <button class="chip" data-type="pinhole"><i></i>مخفی / پین‌هول</button>
-              <button class="chip" data-type="other"><i></i>سایر</button>
+            <div class="dd" id="typeDD">
+              <button type="button" class="dd-btn" id="typeDDBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="dd-val" id="typeDDVal"><i class="swatch"></i><span class="t">انتخاب نوع دوربین</span></span>
+                <svg class="dd-caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="chips dd-menu" id="typeChips" role="listbox" aria-label="نوع دوربین" hidden>
+                <div class="dd-hint">نوع دوربین — یکی را انتخاب کنید</div>
+                <button class="chip" data-type="bullet" role="option"><i></i>بولت</button>
+                <button class="chip" data-type="dome" role="option"><i></i>دام</button>
+                <button class="chip" data-type="ptz" role="option"><i></i>چرخشی / PTZ</button>
+                <button class="chip" data-type="pano" role="option"><i></i>پانوراما / ۳۶۰</button>
+                <button class="chip" data-type="pinhole" role="option"><i></i>مخفی / پین‌هول</button>
+                <button class="chip" data-type="other" role="option"><i></i>سایر</button>
+              </div>
             </div>
             <div class="err-msg" id="typeErr">لطفاً یک نوع دوربین انتخاب کنید.</div>
           </div>
           <!-- ۰۴ زاویه دید -->
           <div class="fsec">
-            <div class="fsec-h"><span class="num mono">04</span><span class="micro">زاویه دید — اختیاری (روی نقشه به‌صورت گوی جهت نمایش داده می‌شود)</span><span class="rule"></span></div>
-            <div class="chips" id="fovChips">
-              <button class="chip" data-fov="شمال">شمال</button>
-              <button class="chip" data-fov="شمال&#8204;شرق">شمال‌شرق</button>
-              <button class="chip" data-fov="شرق">شرق</button>
-              <button class="chip" data-fov="جنوب&#8204;شرق">جنوب‌شرق</button>
-              <button class="chip" data-fov="جنوب">جنوب</button>
-              <button class="chip" data-fov="جنوب&#8204;غرب">جنوب‌غرب</button>
-              <button class="chip" data-fov="غرب">غرب</button>
-              <button class="chip" data-fov="شمال&#8204;غرب">شمال‌غرب</button>
-              <button class="chip" data-fov="۳۶۰ درجه">۳۶۰ درجه</button>
+            <div class="fsec-h"><span class="num mono">04</span><span class="micro">زاویه دید — اختیاری (روی نقشه به‌صورت مخروط دید نمایش داده می‌شود)</span><span class="rule"></span></div>
+            <div class="dd" id="fovDD">
+              <button type="button" class="dd-btn" id="fovDDBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="dd-val" id="fovDDVal"><span class="t">بدون زاویه دید (اختیاری)</span></span>
+                <svg class="dd-caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="chips dd-menu" id="fovChips" role="listbox" aria-label="زاویه دید" hidden>
+                <div class="dd-hint">زاویه دید — روی نقشه به‌صورت مخروط دید نمایش داده می‌شود</div>
+                <button class="chip" data-fov="شمال" role="option">شمال<span class="dd-deg">۰°</span></button>
+                <button class="chip" data-fov="شمال&#8204;شرق" role="option">شمال‌شرق<span class="dd-deg">۴۵°</span></button>
+                <button class="chip" data-fov="شرق" role="option">شرق<span class="dd-deg">۹۰°</span></button>
+                <button class="chip" data-fov="جنوب&#8204;شرق" role="option">جنوب‌شرق<span class="dd-deg">۱۳۵°</span></button>
+                <button class="chip" data-fov="جنوب" role="option">جنوب<span class="dd-deg">۱۸۰°</span></button>
+                <button class="chip" data-fov="جنوب&#8204;غرب" role="option">جنوب‌غرب<span class="dd-deg">۲۲۵°</span></button>
+                <button class="chip" data-fov="غرب" role="option">غرب<span class="dd-deg">۲۷۰°</span></button>
+                <button class="chip" data-fov="شمال&#8204;غرب" role="option">شمال‌غرب<span class="dd-deg">۳۱۵°</span></button>
+                <button class="chip" data-fov="۳۶۰ درجه" role="option">۳۶۰ درجه<span class="dd-deg">۳۶۰°</span></button>
+              </div>
             </div>
           </div>
           <!-- ۰۵ ثبت -->
@@ -823,7 +997,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           <div class="healthbar" aria-hidden="true"><i id="healthBar"></i></div>
           <div class="kv" style="margin-top:6px"><span>آخرین خروجی (JSON / CSV)</span><b id="statExport">هرگز</b></div>
           <div class="kv"><span>ذخیره‌سازی خودکار</span><b style="color:var(--cyan)">فعال</b></div>
-          <div class="kv"><span>نسخهٔ برنامه</span><b>۰٫۶</b></div>
+          <div class="kv"><span>نسخهٔ برنامه</span><b>۰٫۷</b></div>
           <div class="kv"><span>نام برنامه</span><b>دیدبان</b></div>
           <div class="kv"><span>حالت نمایش</span>
             <b style="display:flex;gap:8px;align-items:center;justify-content:flex-end">
@@ -832,10 +1006,41 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
             </b>
           </div>
           <div class="kv"><span>مکان پیش‌فرض نقشه</span><b>کاشان</b></div>
+          <div class="kv"><span>نشست کاربری</span>
+            <b style="display:flex;gap:8px;align-items:center;justify-content:flex-end">
+              <span id="statSession">—</span>
+              <button type="button" class="btn-ghost small" id="btnLogout" hidden>خروج</button>
+            </b>
+          </div>
           <button class="btn-wide danger" id="btnClear" style="margin-top:12px">
             <span>پاک کردن همه دوربین‌ها<small>پس از تأیید، تمام داده‌ها حذف می‌شود</small></span>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>
           </button>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><span class="num mono">C</span><h3>دوربین‌های دیگران</h3></div>
+          <p class="note" style="margin-top:0">فایل JSON همسایه‌ها را بارگذاری کنید، روی نقشهٔ خود پیش‌نمایش ببینید و فقط با تأیید شما ادغام شود. همه‌چیز محلی است؛ بارگذاری واقعی به فضای اشتراکی (بک‌اند) نیاز دارد.</p>
+          <div class="shared-form">
+            <label class="field"><span class="micro">منطقه / محله — الزامی</span><input id="shRegion" placeholder="مثلاً کاشان — بافت قدیم" maxlength="60" autocomplete="off"></label>
+            <label class="field"><span class="micro">توضیح</span><input id="shDesc" placeholder="کوچهٔ امام، نیاز به بازبینی" maxlength="90" autocomplete="off"></label>
+            <label class="field"><span class="micro">نام فرستنده — الزامی</span><input id="shBy" placeholder="نام شما" maxlength="40" autocomplete="off"></label>
+            <label class="field"><span class="micro">فایل JSON پشتیبان</span><input type="file" id="shFile" accept="application/json,.json"></label>
+            <button class="btn-cyan" id="shUpload" type="button">بارگذاری فایل</button>
+            <div class="shared-limits">محدودیت‌ها: حجم حداکثر <b>۱ مگابایت</b> · حداکثر <b>۴۰ دوربین</b> در هر فایل · ساختار JSON باید آرایه یا شیء دارای <b>cameras</b> باشد · نام فرستنده و منطقه الزامی است.</div>
+          </div>
+          <div class="shared-bar">
+            <label class="searchbox">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+              <input id="shSearch" type="search" placeholder="جستجو: منطقه، توضیح، فرستنده…" autocomplete="off" aria-label="جستجو در فایل‌های اشتراکی">
+            </label>
+            <select id="shRegionFilter" aria-label="فیلتر بر اساس منطقه"><option value="all">همهٔ مناطق</option></select>
+            <select id="shSort" aria-label="مرتب‌سازی فایل‌های اشتراکی">
+              <option value="new">جدیدترین</option>
+              <option value="old">قدیمی‌ترین</option>
+              <option value="region">منطقه</option>
+            </select>
+          </div>
+          <div id="sharedList"></div>
         </div>
       </div>
     </section>
@@ -868,6 +1073,16 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           <p class="note" style="margin-top:0">شش نوعی که در این برنامه استفاده می‌شود؛ بدون اصطلاح فنی، با تکیه بر ظاهر بیرونی و محل معمول نصب. اگر جای دوربین را دیدید، این راهنما کمک می‌کند نوع درست را انتخاب کنید.</p>
           <div class="tgrid">
             <article class="tcard">
+              <div class="tcard-art">
+                <svg width="46" height="40" viewBox="0 0 46 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 5v30" stroke-width="2.6"/><path d="M4 20h6"/>
+                  <rect x="10" y="14" width="20" height="12" rx="5"/>
+                  <path d="M30 17.5h4a3.5 3.5 0 0 1 0 7h-4"/>
+                  <circle cx="34" cy="21" r="2.6" fill="#E4572E" stroke="none"/>
+                  <path d="M14 26v4h10v-4" opacity=".65"/>
+                </svg>
+                <span class="art-note">استوانهٔ افقی روی براکت</span>
+              </div>
               <div class="tcard-h"><i class="dotc" style="background:#E4572E"></i><b>بولت</b><span class="en">Bullet</span></div>
               <dl>
                 <dt>چه شکلی است</dt><dd>استوانهٔ کوچک و کشیده (مثل یک لولهٔ کوتاه)، معمولاً سفید یا مشکی، با یک لنزِ جلوی محدب و سایه‌بان کوچک.</dd>
@@ -876,6 +1091,15 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
               <div class="tip"><b>نکتهٔ سریع:</b> لولهٔ آن به یک طرف نگاه می‌کند؛ جهت همان سمتی است که لنزش برگشته است.</div>
             </article>
             <article class="tcard">
+              <div class="tcard-art">
+                <svg width="46" height="40" viewBox="0 0 46 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 9h36" stroke-width="2.6"/>
+                  <path d="M13 9a10 10 0 0 1 20 0z"/>
+                  <circle cx="23" cy="14" r="4" fill="#0F8B8D" stroke="none"/>
+                  <path d="M17.5 7.5c1.5-1.4 3.2-2.2 5-2.5" opacity=".65"/>
+                </svg>
+                <span class="art-note">نیم‌کرهٔ سقفی براق</span>
+              </div>
               <div class="tcard-h"><i class="dotc" style="background:#0F8B8D"></i><b>دام</b><span class="en">Dome</span></div>
               <dl>
                 <dt>چه شکلی است</dt><dd>نیم‌کرهٔ گرد شفاف یا دودی که دوربین داخل آن پیدا نیست؛ مثل یک کاسهٔ وارونهٔ براق روی سقف.</dd>
@@ -884,6 +1108,16 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
               <div class="tip"><b>نکتهٔ سریع:</b> از بیرون جهت دیدش مشخص نیست؛ در ثبت، فرض کنید کل اطرافش را می‌بیند (۳۶۰ درجه).</div>
             </article>
             <article class="tcard">
+              <div class="tcard-art">
+                <svg width="46" height="40" viewBox="0 0 46 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 6h26" stroke-width="2.6"/><path d="M16 6v6M30 6v6"/>
+                  <circle cx="23" cy="22" r="8.5"/>
+                  <circle cx="23" cy="22" r="3.2" fill="#B07D2B" stroke="none"/>
+                  <path d="M7 30a17 17 0 0 1 3-15" stroke-dasharray="3 4" opacity=".8"/>
+                  <path d="M39 30a17 17 0 0 0-3-15" stroke-dasharray="3 4" opacity=".8"/>
+                </svg>
+                <span class="art-note">توپ متحرک روی یوغ</span>
+              </div>
               <div class="tcard-h"><i class="dotc" style="background:#B07D2B"></i><b>چرخشی / PTZ</b><span class="en">Pan-Tilt-Zoom</span></div>
               <dl>
                 <dt>چه شکلی است</dt><dd>دوربین گرد با پایهٔ مفصلی که می‌تواند بچرخد و بزرگ‌نمایی کند؛ بدنهٔ آن اغلب روی یک بازوی کوتاه می‌لغزد.</dd>
@@ -892,6 +1126,17 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
               <div class="tip"><b>نکتهٔ سریع:</b> اگر دیدید دارد می‌چرخد، از راه دور کنترل می‌شود؛ بهتر است در عنوان بنویسید کجاها را پوشش می‌دهد.</div>
             </article>
             <article class="tcard">
+              <div class="tcard-art">
+                <svg width="46" height="40" viewBox="0 0 46 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 28h34" stroke-width="2.6"/>
+                  <path d="M12 28a11 9 0 0 1 22 0z"/>
+                  <circle cx="19" cy="23" r="2.8" fill="#5E6B3A" stroke="none"/>
+                  <circle cx="27" cy="23" r="2.8" fill="#5E6B3A" stroke="none"/>
+                  <path d="M5 15a19 12 0 0 1 36 0" stroke-dasharray="3 4" opacity=".85"/>
+                  <path d="M41 15l-4.6-1.2M41 15l-1.4 4.4"/>
+                </svg>
+                <span class="art-note">بدنهٔ پهن با چند لنز</span>
+              </div>
               <div class="tcard-h"><i class="dotc" style="background:#5E6B3A"></i><b>پانوراما / ۳۶۰</b><span class="en">Panorama</span></div>
               <dl>
                 <dt>چه شکلی است</dt><dd>بدنهٔ کوتاه و پهن با یک لنز بسیار عریض (ماهی‌چشم) یا چند لنز که دور تا دور هم‌دیگرند.</dd>
@@ -900,6 +1145,15 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
               <div class="tip"><b>نکتهٔ سریع:</b> از یک نقطه، کل محوطه را می‌بیند؛ در فرم «زاویه دید» گزینهٔ «۳۶۰ درجه» را بزنید.</div>
             </article>
             <article class="tcard">
+              <div class="tcard-art">
+                <svg width="46" height="40" viewBox="0 0 46 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 4v32" stroke-width="2.6"/>
+                  <circle cx="9" cy="20" r="2.4" fill="#4A5B6B" stroke="none"/>
+                  <path d="M9 20 41 7M9 20 41 33" stroke-dasharray="3 4" opacity=".85"/>
+                  <path d="M34 9.6 41 7l-2.6 6.2" opacity=".85"/>
+                </svg>
+                <span class="art-note">سوراخ ریز + میدان دید</span>
+              </div>
               <div class="tcard-h"><i class="dotc" style="background:#4A5B6B"></i><b>مخفی / پین‌هول</b><span class="en">Pinhole</span></div>
               <dl>
                 <dt>چه شکلی است</dt><dd>بدون بدنهٔ مشخص؛ فقط یک سوراخ کوچک به اندازهٔ ناخن در دیوار، سقف یا آینه، گاه داخل تابلو یا ساعت.</dd>
@@ -908,6 +1162,15 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
               <div class="tip"><b>نکتهٔ سریع:</b> اگر سوراخ کوچک بدون نام و بدون چراغ دیدید، احتمالاً پین‌هول است؛ محل دقیقش را در عنوان بنویسید.</div>
             </article>
             <article class="tcard">
+              <div class="tcard-art">
+                <svg width="46" height="40" viewBox="0 0 46 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="7" y="11" width="24" height="15" rx="3.5"/>
+                  <circle cx="26" cy="18.5" r="3.6" fill="#9B3A52" stroke="none"/>
+                  <path d="M7 26l-3.5 7h31L31 26" opacity=".7"/>
+                  <path d="M13 33v3M25 33v3" opacity=".7"/>
+                </svg>
+                <span class="art-note">جعبه، خودرو یا دستگاه پلاک</span>
+              </div>
               <div class="tcard-h"><i class="dotc" style="background:#9B3A52"></i><b>سایر</b><span class="en">Other</span></div>
               <dl>
                 <dt>چه شکلی است</dt><dd>هر دوربینی که به پنج دستهٔ بالا نمی‌خورد؛ مثلاً دوربینِ روی خودرو، دوربین چراغ راهنمایی یا دستگاه ثبت پلاک.</dd>
@@ -936,9 +1199,9 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
               <li>دو لایه در دسترس است: <b>نقشه خیابان</b> (OpenStreetMap) و <b>ماهواره</b> (تصویر ماهواره‌ای Esri). لایهٔ ترکیبی در نسخهٔ ۰٫۳ حذف شده است؛ اگر مقدار قدیمی «ترکیبی» ذخیره شده باشد، خودکار به «نقشه خیابان» تبدیل می‌شود.</li>
               <li>تصویر ماهواره‌ای تا زوم ۱۷ موجود است؛ برای جلوگیری از کاشی‌های خالی («نقشه موجود نیست») نقشه در زوم‌های بالاتر به‌صورت دیجیتال بزرگ می‌شود و در صورت بروز خطا، خودکار به زوم ۱۷ برمی‌گردد و دکمهٔ یک‌ضربه‌ای «رفتن به نقشه خیابان» پیشنهاد می‌شود.</li>
             </ul>
-            <h4>گوی جهت روی نقشه</h4>
+            <h4>محدوده دید روی نقشه</h4>
             <ul>
-              <li>دوربین‌هایی که زاویه دید دارند، از زوم حدود ۱۶ به بالا یک گوی کم‌رنگ (یا حلقهٔ ۳۶۰ درجه) نشان می‌دهند. شمال بالای نقشه است. این آستانه با امن‌ترین زوم ماهواره (۱۷) سازگار است.</li>
+              <li>دوربین‌هایی که زاویه دید دارند، از زوم حدود ۱۶ به بالا یک مخروط دید کم‌رنگ (یا حلقهٔ ۳۶۰ درجه) نشان می‌دهند. شمال بالای نقشه است. این آستانه با امن‌ترین زوم ماهواره (۱۷) سازگار است.</li>
             </ul>
           </div>
         </div>
@@ -1043,7 +1306,7 @@ let editingId = null;
 let draft = null;          // {lat,lng} — همیشه عدد ساده
 let draftMarker = null;
 let markers = new Map();   // id -> L.marker
-let fovMap = new Map();    // id -> لایهٔ گوی جهت
+let fovMap = new Map();    // id -> لایهٔ محدوده دید
 let selType = null, selFov = null;
 let lastPos = null;        // آخرین خوانش GPS همین نشست
 let fText = "", fType = "all";
@@ -1241,7 +1504,14 @@ const map = L.map("map", {
   zoomControl:false, attributionControl:true, maxZoom:MAP_MAX_ZOOM,
   center:[HOME.lat, HOME.lng], zoom:HOME.z, zoomSnap:.5
 });
-// پن گوی جهت بالای دایرهٔ دقت
+/* پنجرهٔ بازشو هرگز زیر .layer-toggle / .map-tools / .compass-wrap لغر نکند */
+try{
+  L.Popup.prototype.options.autoPanPaddingTopLeft = L.point(76, 150);
+  L.Popup.prototype.options.autoPanPaddingBottomRight = L.point(76, 205);
+  L.Popup.prototype.options.autoPanPadding = L.point(76, 170);
+}catch(e){}
+try{ const pp = map.getPane("popupPane"); if(pp) pp.style.zIndex = 1350; }catch(e){}
+// پن محدوده دید بالای دایرهٔ دقت
 map.createPane("fov"); map.getPane("fov").style.zIndex = 420; map.getPane("fov").style.pointerEvents = "none";
 let base = null, curLayer = "street";
 /* زوم امن برای لایهٔ ماهواره — هرگز بالاتر از کاشی واقعی نمی‌رویم */
@@ -1380,15 +1650,35 @@ function addrStatus(txt, kind){
   el.textContent = txt || "";
   el.className = "addr-status" + (kind ? " " + kind : "");
 }
+/* نرمال‌سازی پاسخ سه منبع رایگان: Nominatim / Photon / BigDataCloud */
+function geoParts(r){
+  if(!r) return {};
+  if(r.address) return r.address;                                  // Nominatim
+  if(r.properties){                                                // Photon
+    const p = r.properties;
+    return { country:p.country, state:p.state, county:p.county || p.district,
+             city:p.city || p.locality, suburb:p.district || p.locality,
+             road:p.street || p.name, house_number:p.housenumber };
+  }
+  return { country:r.countryName, state:r.principalSubdivision,    // BigDataCloud
+           county:r.administrativeSubdivision, city:r.locality,
+           suburb:r.localitySubdivision, road:r.streetName, house_number:r.houseNumber };
+}
+/* قالب ایرانی: بزرگ به کوچک — کشور ← استان ← شهرستان ← شهر/محله ← خیابان و پلاک */
 function fmtAddr(r){
   if(!r) return "";
-  const a = r.address || {};
-  const road = a.road || a.pedestrian || a.neighbourhood || a.suburb || a.hamlet || a.village || a.quarter || "";
-  const withNo = (a.house_number && road) ? road + " " + a.house_number : road;
-  const parts = [withNo, a.city_district || a.district || a.county || "", a.city || a.town || a.village || "", a.state || ""];
-  const s = parts.filter(Boolean).join("، ");
-  if(s) return s;
-  return String(r.display_name || "").split(",").slice(0, 3).join("، ");
+  const a = geoParts(r);
+  const street = [a.road || a.pedestrian || a.footway, a.house_number].filter(Boolean).join(" ");
+  const parts = [a.country, a.state || a.region, a.county || a.state_district,
+                 a.city || a.town || a.village || a.municipality,
+                 a.suburb || a.neighbourhood || a.quarter || a.city_district || a.hamlet,
+                 street || a.locality || a.place];
+  const out = [];
+  parts.forEach(p => { const s = String(p || "").replace(/\s+/g, " ").trim();
+    if(s && out.indexOf(s) === -1) out.push(s); });
+  if(out.length) return out.join("، ");
+  const dn = r.display_name || r.label || "";
+  return String(dn).split(",").map(s => s.trim()).filter(Boolean).slice(0, 5).join("، ");
 }
 function resetAddr(){
   clearTimeout(addrTimer); addrTimer = null; addrPending = null;
@@ -1400,6 +1690,7 @@ function resetAddr(){
 function scheduleGeocode(lat, lng, force){
   const input = $("#inAddr");
   if(!input) return;
+  if(isGuest()) return;                    // حالت مهمان: دوربین‌های ساده، بدون خواندن خودکار نشانی
   if(addrTouched && !force) return;                                              // متن دستی کاربر حفظ می‌شود
   if(!force && addrForLL && distM(addrForLL, { lat:+lat, lng:+lng }) < 25) return; // جابه‌جایی کوچک پین → دست نمی‌زنیم
   if(navigator.onLine === false){
@@ -1422,15 +1713,25 @@ function runGeocode(){
   const ctrl = window.AbortController ? new AbortController() : null;
   addrCtrl = ctrl;
   addrStatus("در حال خواندن نشانی…");
-  const url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=fa&lat=" +
-    job.lat + "&lon=" + job.lng;
-  fetch(url, { signal: ctrl ? ctrl.signal : undefined, headers:{ "Accept":"application/json" } })
-    .then(r => { if(!r.ok) throw new Error("http" + r.status); return r.json(); })
-    .then(j => {
+  /* زنجیرهٔ منابع رایگان: Nominatim (نخست) ← Photon ← BigDataCloud — بدون کلید API */
+  const sources = [
+    { name:"Nominatim", url:"https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=fa&lat=" + job.lat + "&lon=" + job.lng },
+    { name:"Photon", url:"https://photon.komoot.io/reverse/?lat=" + job.lat + "&lon=" + job.lng + "&lang=fa" },
+    { name:"BigDataCloud", url:"https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + job.lat + "&longitude=" + job.lng + "&localityLanguage=fa" }
+  ];
+  const fetchOne = src => fetch(src.url, { signal: ctrl ? ctrl.signal : undefined, headers:{ "Accept":"application/json" } })
+    .then(r => { if(!r.ok) throw new Error("http"); return r.json(); })
+    .then(j => ({ src, text: fmtAddr(j) }));
+  const chain = i => {
+    if(i >= sources.length) return Promise.reject(new Error("all"));
+    return fetchOne(sources[i]).then(res => (res.text && res.text.length >= 8 ? res : chain(i + 1)))
+      .catch(err => { if(err && err.name === "AbortError") throw err; return chain(i + 1); });
+  };
+  chain(0)
+    .then(res => {
       if(addrTouched || !draft) return;
       if(num6(draft.lat) !== num6(job.lat) || num6(draft.lng) !== num6(job.lng)) return;  // پین جابه‌جا شده
-      const s = fmtAddr(j);
-      if(s){ $("#inAddr").value = s; addrStatus("نشانی خودکار دریافت شد — آزادانه ویرایش کنید.", "ok"); }
+      if(res.text){ $("#inAddr").value = res.text; addrStatus("نشانی از " + res.src.name + " — آزادانه ویرایش کنید.", "ok"); }
       else addrStatus("برای این نقطه نشانی پیدا نشد؛ دستی بنویسید.", "warn");
     })
     .catch(err => {
@@ -1448,10 +1749,10 @@ function clearAccuracy(){
   $("#accText").classList.remove("bad");
   dropNotice("acc");
 }
-/* ── گوی جهت (FOV) ─────────────────────────────────── */
+/* ── محدوده دید (FOV) ─────────────────────────────────── */
 const fovGroup = L.layerGroup().addTo(map);
 let draftFovLayer = null;
-/* آستانهٔ زوم گوی‌ها با امن‌ترین زوم ماهواره (۱۷) سازگار است و در لایهٔ خیابان هم تمیز رندر می‌شود */
+/* آستانهٔ زوم مخروط دید با امن‌ترین زوم ماهواره (۱۷) سازگار است و در لایهٔ خیابان هم تمیز رندر می‌شود */
 const FOV_MIN_ZOOM = 16, FOV_PX = 46, FOV_HALF = 32;
 function fovBearing(fov){
   if(!fov) return null;
@@ -1581,7 +1882,7 @@ function renderMarkers(){
     const t = TYPES[c.type] || TYPES.other;
     const m = L.marker([c.lat, c.lng], { draggable:true, icon:pinIcon(t.color), title:c.code }).addTo(map);
     m.bindPopup(() => popupHTML(c));
-    m.on("drag", e => {                         // گوی جهت همراه مارکر می‌آید
+    m.on("drag", e => {                         // محدوده دید همراه مارکر می‌آید
       const ll = e.target.getLatLng();
       const old = fovMap.get(c.id);
       if(old){ fovGroup.removeLayer(old); fovMap.delete(c.id); }
@@ -1840,6 +2141,60 @@ $$("#fovChips .chip").forEach(ch => ch.addEventListener("click", () => {
   if(!on){ ch.classList.add("on"); selFov = ch.dataset.fov; } else selFov = null;
   renderDraftFov();
 }));
+/* ── منوهای کشویی سفارشی (نوع و زاویه دید) ─────────── */
+function closeDD(dd){
+  if(!dd) return;
+  dd.classList.remove("open");
+  const m = dd.querySelector(".dd-menu"); if(m) m.hidden = true;
+  const b = dd.querySelector(".dd-btn"); if(b) b.setAttribute("aria-expanded", "false");
+}
+function openDD(dd){
+  if(!dd) return;
+  $$(".dd").forEach(closeDD);
+  dd.classList.add("open");
+  const m = dd.querySelector(".dd-menu"); if(m) m.hidden = false;
+  const b = dd.querySelector(".dd-btn"); if(b) b.setAttribute("aria-expanded", "true");
+  const f = dd.querySelector(".chip"); if(f) f.focus();
+}
+function ddWire(btnId, ddId){
+  const btn = document.getElementById(btnId), dd = document.getElementById(ddId);
+  if(!btn || !dd) return;
+  btn.addEventListener("click", e => { e.stopPropagation(); if(dd.classList.contains("open")) closeDD(dd); else openDD(dd); });
+  dd.addEventListener("keydown", e => {
+    const items = Array.from(dd.querySelectorAll(".chip"));
+    const i = items.indexOf(document.activeElement);
+    if(e.key === "Escape"){ e.preventDefault(); closeDD(dd); btn.focus(); }
+    else if(e.key === "ArrowDown"){ e.preventDefault(); items[Math.min(items.length - 1, i + 1)].focus(); }
+    else if(e.key === "ArrowUp"){ e.preventDefault(); items[Math.max(0, i - 1)].focus(); }
+    else if(e.key === "Home"){ e.preventDefault(); if(items[0]) items[0].focus(); }
+    else if(e.key === "End"){ e.preventDefault(); if(items.length) items[items.length - 1].focus(); }
+    else if((e.key === "Enter" || e.key === " ") && i >= 0){ e.preventDefault(); items[i].click(); }
+  });
+  dd.querySelectorAll(".dd-menu").forEach(m => m.addEventListener("click", e => {
+    if(e.target.closest(".chip")) setTimeout(() => { closeDD(dd); syncDDLabels(); }, 0);
+  }));
+}
+ddWire("typeDDBtn", "typeDD");
+ddWire("fovDDBtn", "fovDD");
+document.addEventListener("click", e => { if(!e.target.closest(".dd")) $$(".dd").forEach(closeDD); });
+function syncDDLabels(){
+  const tv = $("#typeDDVal");
+  if(tv){
+    const t = selType ? TYPES[selType] : null;
+    tv.innerHTML = t ? `<i class="swatch" style="background:${t.color}"></i><span class="t">${esc(t.label)}</span>`
+                     : `<i class="swatch"></i><span class="t">انتخاب نوع دوربین</span>`;
+  }
+  const fv = $("#fovDDVal");
+  if(fv) fv.innerHTML = `<span class="t">${selFov ? esc(selFov) : "بدون زاویه دید (اختیاری)"}</span>`;
+}
+/* هر تغییری روی چیپ‌ها (فرم، ویرایش، پاک‌سازی، ثبت سریع) → برچسب کشویی هم‌زمان شود */
+["typeChips", "fovChips"].forEach(id => {
+  const box = document.getElementById(id);
+  if(box && window.MutationObserver){
+    new MutationObserver(() => syncDDLabels()).observe(box, { attributes:true, subtree:true, attributeFilter:["class"] });
+  }
+});
+syncDDLabels();
 function resetForm(keepCoords){
   $("#inTitle").value = "";
   selType = null; selFov = null;
@@ -1853,6 +2208,7 @@ function resetForm(keepCoords){
 function startEdit(id){
   const c = cameras.find(x => x.id === id);
   if(!c) return;
+  if(isGuest()){ guestBlock("مشاهده"); return; }      // مهمان نمی‌تواند رکوردی را ویرایش کند
   stopWatch();
   switchView("map");
   editingId = id;
@@ -1890,11 +2246,15 @@ $("#btnSubmit").addEventListener("click", () => {
     return;
   }
   $("#coordErr").classList.remove("show");
-  if(!selType){ $("#typeErr").classList.add("show"); $("#typeChips").scrollIntoView({behavior:"smooth", block:"center"}); return; }
+  if(!selType){ $("#typeErr").classList.add("show"); const dd = $("#typeDD"); if(dd){ dd.scrollIntoView({behavior:"smooth", block:"center"}); openDD(dd); } return; }
   stopWatch();
   const title = $("#inTitle").value.trim() || "بدون عنوان";
   const address = $("#inAddr").value.trim().slice(0, 200);
   const quick = !editingId && !!(inQuick && inQuick.checked);      // فقط برای ثبتِ تازه
+  if(isGuest() && !editingId && cameras.length >= GUEST_MAX){     // سقف سخت‌گیرانهٔ حالت مهمان
+    toast("سقف حالت مهمان رسید: حداکثر " + fa(GUEST_MAX) + " دوربین. برای ادامه وارد حساب شوید.");
+    return;
+  }
   let code = "";
   if(editingId){
     const c0 = cameras.find(x => x.id === editingId);
@@ -1979,10 +2339,10 @@ function renderList(){
     : `<b>${fa(total)}</b> دوربین ثبت‌شده`;
   if(!total){
     box.innerHTML = `<div class="empty">
-      <svg width="54" height="54" viewBox="0 0 34 34" aria-hidden="true" style="opacity:.55">
-        <circle cx="17" cy="17" r="13" fill="none" stroke="#1C1A17" stroke-width="2"/>
-        <circle cx="17" cy="17" r="5" fill="none" stroke="#E4572E" stroke-width="2"/>
-        <path d="M17 0v7M17 27v7M0 17h7M27 17h7" stroke="#1C1A17" stroke-width="2"/>
+      <svg width="54" height="54" viewBox="0 0 34 34" aria-hidden="true" style="opacity:.9">
+        <circle class="es-ring" cx="17" cy="17" r="13" fill="none" stroke-width="2"/>
+        <circle class="es-core" cx="17" cy="17" r="5" fill="none" stroke-width="2"/>
+        <path class="es-tick" d="M17 0v7M17 27v7M0 17h7M27 17h7" stroke-width="2"/>
       </svg>
       <h3>هنوز دوربینی ثبت نشده</h3>
       <p>به تب «نقشه» بروید، نشانگر را روی محل دوربین بگذارید و فرم کوتاه را پر کنید.</p>
@@ -1992,7 +2352,7 @@ function renderList(){
   }
   if(!items.length){
     box.innerHTML = `<div class="empty">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6F6A60" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/><path d="M8.5 11h5" /></svg>
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" class="es-ring" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/><path d="M8.5 11h5" /></svg>
       <h3>نتیجه‌ای پیدا نشد</h3>
       <p>هیچ دوربینی با این جستجو و فیلتر نمی‌خواند.</p>
       <button class="btn-primary" data-reset-filter="1">پاک کردن جستجو و فیلتر</button>
@@ -2063,6 +2423,7 @@ $("#listBody").addEventListener("click", async e => {
   const c = cameras.find(x => x.id === id);
   if(!c) return;
   const act = btn.dataset.act;
+  if((act === "edit" || act === "del") && isGuest()){ guestBlock("ویرایش و حذف"); return; }
   if(act === "show"){
     switchView("map");
     map.setView([c.lat, c.lng], safeZ(18));
@@ -2101,7 +2462,7 @@ const stamp = () => new Date().toISOString().slice(0,10);
 $("#btnExportJson").addEventListener("click", () => {
   if(!cameras.length){ toast("داده‌ای برای خروجی گرفتن وجود ندارد."); return; }
   download(`cctv-backup-${stamp()}.json`, "application/json;charset=utf-8",
-    JSON.stringify({ app:"دیدبان", version:6, appVersion:"0.6", home:{ city:HOME_NAME, lat:HOME.lat, lng:HOME.lng }, exported:new Date().toISOString(), cameras }, null, 2));
+    JSON.stringify({ app:"دیدبان", version:7, appVersion:"0.7", home:{ city:HOME_NAME, lat:HOME.lat, lng:HOME.lng }, exported:new Date().toISOString(), cameras }, null, 2));
   try{ localStorage.setItem("cctv_last_export_v1", String(Date.now())); }catch(e){}
   toast("فایل JSON ذخیره شد.");
 });
@@ -2202,6 +2563,145 @@ $("#btnClear").addEventListener("click", async () => {
   save(); renderMarkers(); renderList();
   toast("همهٔ داده‌ها پاک شد.");
 });
+/* ── دوربین‌های دیگران (اشتراک محلی) ─────────────────── */
+const SHARED_KEY = "didban_shared_v1";
+const SH_MAX_BYTES = 1024 * 1024;
+const SH_MAX_CAMS = 40;
+let shPreview = null, shPreviewTimer = null;
+function shClearPreview(){
+  if(shPreviewTimer){ clearTimeout(shPreviewTimer); shPreviewTimer = null; }
+  if(shPreview){ try{ map.removeLayer(shPreview); }catch(e){} shPreview = null; }
+  const bar = $("#previewBar"); if(bar) bar.classList.remove("show");
+}
+function renderShared(){
+  const box = $("#sharedList"), sel = $("#shRegionFilter"), sortEl = $("#shSort"), search = $("#shSearch");
+  if(!box || !sel || !sortEl || !search) return;
+  const all = readShared();
+  const cur = sel.value || "all";
+  const regions = [];
+  all.forEach(i => { if(i.region && regions.indexOf(i.region) === -1) regions.push(i.region); });
+  sel.innerHTML = `<option value="all">همهٔ مناطق</option>` + regions.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("");
+  sel.value = regions.indexOf(cur) >= 0 ? cur : "all";
+  if(isGuest()){
+    box.innerHTML = `<div class="shared-empty">در حالت مهمان دسترسی به دوربین‌های دیگران بسته است؛ فقط خروجی پشتیبان فعال است.</div>`;
+    return;
+  }
+  const q = normText(search.value), reg = sel.value, sort = sortEl.value;
+  let items = all.filter(it => {
+    const hay = normText([it.region, it.desc, it.by].join(" | "));
+    return (reg === "all" || it.region === reg) && (!q || q.split(" ").every(w => hay.includes(w)));
+  });
+  if(sort === "old") items.sort((a,b) => a.at - b.at);
+  else if(sort === "region") items.sort((a,b) => String(a.region).localeCompare(String(b.region), "fa"));
+  else items.sort((a,b) => b.at - a.at);
+  if(!items.length){
+    box.innerHTML = `<div class="shared-empty">${all.length ? "فایلی با این جستجو/فیلتر پیدا نشد." : "هنوز فایل اشتراکی ثبت نشده است. فایل JSON پشتیبان یک همسایه را بارگذاری کنید."}</div>`;
+    return;
+  }
+  box.innerHTML = items.map(it => `<div class="shared-item" data-sh="${esc(it.id)}">
+    <h4>${esc(it.region)}</h4>
+    <div class="shared-meta">فرستنده: ${esc(it.by || "—")} · ${fa((it.cameras || []).length)} دوربین · ${esc(fmtDate(it.at))}<br>${esc(it.desc || "بدون توضیح")}</div>
+    <div class="shared-acts">
+      <button class="act primary" data-shact="view">مشاهده</button>
+      <button class="act" data-shact="merge">ادغام</button>
+      <button class="act" data-shact="dl">دانلود</button>
+      <button class="act danger" data-shact="del">حذف</button>
+    </div>
+  </div>`).join("");
+}
+function readShared(){ const v = readJSON(SHARED_KEY, []); return Array.isArray(v) ? v : []; }
+async function shMerge(it){
+  const incoming = (it.cameras || []).map(norm).filter(validPos);
+  if(!incoming.length){ toast("این فایل دوربین معتبری ندارد."); return; }
+  const plan = mergeLists(cameras, incoming);
+  if(!plan.fresh.length){ toast("همهٔ موارد تکراری بود؛ چیزی اضافه نشد."); return; }
+  cameras = plan.out;
+  ensureIntegrity(cameras);
+  cameras.sort((a,b) => (b.at || 0) - (a.at || 0));
+  save(); renderMarkers(); renderList(); applyPermissions();
+  switchView("list");
+  toast(`${fa(plan.fresh.length)} دوربین ادغام شد؛ ${fa(plan.dups)} مورد تکراری نادیده گرفته شد.`);
+}
+function shPreview7(it){
+  shClearPreview();
+  const cams = (it.cameras || []).map(norm).filter(validPos);
+  if(!cams.length){ toast("این فایل دوربین معتبری ندارد."); return; }
+  shPreview = L.layerGroup().addTo(map);
+  cams.forEach(c => {
+    const t = TYPES[c.type] || TYPES.other;
+    L.marker([c.lat, c.lng], { icon:pinIcon(t.color), title:c.code || "" }).addTo(shPreview)
+      .bindPopup(() => popupHTML(c));
+  });
+  switchView("map");
+  const bar = $("#previewBar"), tick = $("#previewTick");
+  $("#previewTxt").textContent = `پیش‌نمایش ${fa(cams.length)} دوربین از «${it.region}» — ۷ ثانیه`;
+  if(tick){ tick.style.animation = "none"; void tick.offsetWidth; tick.style.animation = ""; }
+  if(bar) bar.classList.add("show");
+  shPreviewTimer = setTimeout(async () => {
+    shClearPreview();
+    const ok = await askModal({
+      icon:"imp", tone:"info", title:"ادغام با نقشهٔ من",
+      message:`پیش‌نمایش «${it.region}» تمام شد. ${fa(cams.length)} دوربین این فایل به نقشهٔ من اضافه شود؟`,
+      actions:[{label:"بله، ادغام شود", value:true, kind:"primary", autofocus:true},
+               {label:"انصراف", value:false, kind:"ghost"}],
+      cancelValue:false
+    });
+    if(ok) shMerge(it);
+  }, 7000);
+}
+$("#shUpload").addEventListener("click", () => {
+  if(isGuest()){ guestBlock("بارگذاری اشتراکی"); return; }
+  const region = $("#shRegion").value.trim(), desc = $("#shDesc").value.trim(), by = $("#shBy").value.trim();
+  const f = $("#shFile").files && $("#shFile").files[0];
+  if(!region) return toast("منطقه/محله را وارد کنید.");
+  if(!by) return toast("نام فرستنده را وارد کنید.");
+  if(!f) return toast("اول فایل JSON را انتخاب کنید.");
+  if(f.size > SH_MAX_BYTES) return toast("حجم فایل بیش از ۱ مگابایت است.");
+  const rd = new FileReader();
+  rd.onload = () => {
+    let parsed;
+    try{ parsed = parseBackup(rd.result); }
+    catch(e){ return toast("ساختار JSON درست نیست (باید آرایه یا دارای cameras باشد)."); }
+    if(parsed.items.length > SH_MAX_CAMS) return toast(`حداکثر ${fa(SH_MAX_CAMS)} دوربین در هر فایل مجاز است.`);
+    if(!parsed.items.length) return toast("هیچ دوربین معتبری در فایل نبود.");
+    const list = readShared();
+    list.unshift({ id:uid(), region, desc, by, at:Date.now(), size:f.size, cameras:parsed.items });
+    writeJSON(SHARED_KEY, list);
+    $("#shFile").value = ""; $("#shDesc").value = "";
+    renderShared();
+    toast(`${fa(parsed.items.length)} دوربین بارگذاری شد.`);
+  };
+  rd.onerror = () => toast("خواندن فایل ممکن نشد.");
+  rd.readAsText(f, "utf-8");
+});
+$("#shSearch").addEventListener("input", renderShared);
+$("#shRegionFilter").addEventListener("change", renderShared);
+$("#shSort").addEventListener("change", renderShared);
+$("#sharedList").addEventListener("click", async e => {
+  const b = e.target.closest("[data-shact]");
+  if(!b) return;
+  const holder = b.closest("[data-sh]");
+  const it = holder ? readShared().find(x => x.id === holder.getAttribute("data-sh")) : null;
+  if(!it) return;
+  if(isGuest()){ guestBlock("مدیریت فایل اشتراکی"); return; }
+  const act = b.dataset.shact;
+  if(act === "view") shPreview7(it);
+  else if(act === "merge") shMerge(it);
+  else if(act === "dl") download(`shared-${stamp()}.json`, "application/json;charset=utf-8",
+    JSON.stringify({ app:"دیدبان — اشتراکی", region:it.region, by:it.by, desc:it.desc,
+                     exported:new Date().toISOString(), cameras:it.cameras }, null, 2));
+  else if(act === "del"){
+    const ok = await askModal({ icon:"trash", tone:"danger", title:"حذف فایل اشتراکی",
+      message:`فایل «${it.region}» از فهرست حذف شود؟ فقط همین رکورد محلی پاک می‌شود.`,
+      actions:[{label:"بله، حذف شود", value:true, kind:"danger"},
+               {label:"انصراف", value:false, kind:"ghost", autofocus:true}],
+      cancelValue:false });
+    if(!ok) return;
+    writeJSON(SHARED_KEY, readShared().filter(x => x.id !== it.id));
+    renderShared();
+    toast("حذف شد.");
+  }
+});
 function renderStats(){
   $("#countPill").textContent = fa(cameras.length);
   const badge = $("#tabBadge");
@@ -2225,6 +2725,7 @@ function renderStats(){
   let lastExp = 0;
   try{ lastExp = +localStorage.getItem("cctv_last_export_v1") || 0; }catch(e){}
   $("#statExport").textContent = lastExp ? fmtDate(lastExp) : "هرگز";
+  if(typeof applyPermissions === "function") applyPermissions();   // به‌روزرسانی نشان مهمان و مجوزها
 }
 /* ── نماها ─────────────────────────────────────────── */
 function switchView(name){
@@ -2445,6 +2946,130 @@ function cleanupOldSW(){
     if(window.caches) caches.keys().then(ks => ks.filter(k => k === "cctv-fa-v1").forEach(k => caches.delete(k))).catch(() => {});
   }catch(e){}
 }
+/* ── دروازهٔ ورود: ورود / ثبت‌نام / کد تأیید / مهمان ──
+   توجه فنی: ارسال واقعی ایمیل (OTP) و ذخیرهٔ چندکاربرهٔ مشترک نیازمند بک‌اند/سرویس
+   احراز هویت مثل Supabase یا Firebase است. آنچه اینجا هست یک «جریان mock» کامل و
+   قابل آزمایش در همین مرورگر است تا UI و ماشین حالت انتها تا انتها کار کند. */
+const AUTH_KEY = "didban_auth_v1";
+const USERS_KEY = "didban_users_v1";
+const GUEST_MAX = 4;                       // سقف دوربین در حالت مهمان
+let session = null;                        // {mode:"user"|"guest", name, email}
+let authMode = "login";                    // login | register
+let authOtpOnly = false;                   // ورود با کد تأیید به‌جای گذرواژه
+let pendingCode = null;
+function readJSON(key, def){ try{ const v = JSON.parse(localStorage.getItem(key)); return v == null ? def : v; }catch(e){ return def; } }
+function writeJSON(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+function readSession(){ try{ const s = JSON.parse(localStorage.getItem(AUTH_KEY)); return (s && s.mode) ? s : null; }catch(e){ return null; } }
+const isGuest = () => !!(session && session.mode === "guest");
+function authErr(msg){ const e = $("#authErr"); if(!e) return; e.textContent = msg || ""; e.classList.toggle("show", !!msg); }
+const genCode = () => String(Math.floor(100000 + Math.random() * 900000));
+function showGate(){
+  $("#authGate").classList.remove("hidden");
+  appEl.setAttribute("aria-hidden", "true"); try{ appEl.inert = true; }catch(e){}
+  setTimeout(() => { const f = $("#authUser"); if(f) f.focus({preventScroll:true}); }, 220);
+}
+function hideGate(){
+  $("#authGate").classList.add("hidden");
+  appEl.removeAttribute("aria-hidden"); try{ appEl.inert = false; }catch(e){}
+}
+function setAuthMode(m){
+  authMode = m;
+  $$(".auth-tab").forEach(t => { const on = t.dataset.auth === m; t.classList.toggle("on", on); t.setAttribute("aria-selected", on ? "true" : "false"); });
+  const otp = authOtpOnly || m === "register";
+  $("#fUserWrap").classList.toggle("hidden", authOtpOnly && m === "login");
+  $("#fPassWrap").classList.toggle("hidden", authOtpOnly && m === "login");
+  $("#fEmailWrap").classList.toggle("hidden", !otp);
+  $("#fCodeWrap").classList.toggle("hidden", !otp);
+  $("#authSubmit").textContent = m === "register" ? "ساخت حساب" : (authOtpOnly ? "ورود با کد تأیید" : "ورود");
+  $("#btnOtpMode").textContent = authOtpOnly ? "بازگشت به ورود با گذرواژه" : "ورود با کد تأیید";
+  authErr("");
+}
+function newOtp(email){
+  pendingCode = genCode();
+  $("#authOtpCode").textContent = pendingCode;
+  $("#authOtpBox").classList.remove("hidden");
+  toast("کد تأیید ساخته شد (نسخهٔ آزمایشی — بدون ارسال ایمیل).");
+}
+function startSession(s){
+  session = s;
+  writeJSON(AUTH_KEY, s);
+  hideGate();
+  applyPermissions();
+  toast(s.mode === "guest" ? "ورود مهمان: فقط مشاهده و حداکثر " + fa(GUEST_MAX) + " دوربین." : "خوش آمدید " + (s.name || "") + "!");
+}
+function applyPermissions(){
+  const g = isGuest();
+  const sub = $("#btnSubmit");
+  if(sub){ sub.disabled = false; sub.textContent = editingId ? "به‌روزرسانی دوربین" : "ثبت دوربین"; }
+  ["btnImport", "btnClear", "shUpload"].forEach(id => { const el = document.getElementById(id); if(el) el.disabled = g; });
+  const qr = $("#quickRow"); if(qr) qr.classList.toggle("hidden", g);
+  const gp = $("#guestPill");
+  if(gp){ gp.classList.toggle("hidden", !g); if(g) $("#guestTxt").textContent = "مهمان " + fa(cameras.length) + "/" + fa(GUEST_MAX); }
+  const ss = $("#statSession"); if(ss) ss.textContent = session ? (g ? "مهمان (محلی)" : (session.name || "کاربر")) : "—";
+  const lo = $("#btnLogout"); if(lo) lo.hidden = !session;
+  renderShared();
+}
+function guestBlock(what){
+  toast("در حالت مهمان فقط «" + what + "» ممکن است؛ سقف " + fa(GUEST_MAX) + " دوربین و خروجی پشتیبان فعال است.");
+}
+function doAuthSubmit(){
+  authErr("");
+  const user = $("#authUser").value.trim();
+  const email = $("#authEmail").value.trim();
+  const pass = $("#authPass").value;
+  const code = $("#authCode").value.trim();
+  const users = readJSON(USERS_KEY, {});
+  const isMail = s => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+  if(authMode === "register"){
+    if(!user) return authErr("نام کاربری را وارد کنید.");
+    if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید (مثلاً ali@example.com).");
+    if(pass.length < 6) return authErr("گذرواژه باید دست‌کم ۶ نویسه باشد.");
+    if(!pendingCode){ newOtp(email); return authErr("کد تأیید ساخته شد؛ آن را در کادر وارد کنید."); }
+    if(code !== pendingCode) return authErr("کد تأیید نادرست است.");
+    if(users[user]) return authErr("این نام کاربری قبلاً ثبت شده است.");
+    users[user] = { email, pass, at:Date.now() };
+    writeJSON(USERS_KEY, users);
+    return startSession({ mode:"user", name:user, email });
+  }
+  if(authOtpOnly){
+    if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید.");
+    if(!pendingCode){ newOtp(email); return authErr("کد تأیید ساخته شد؛ آن را وارد کنید."); }
+    if(code !== pendingCode) return authErr("کد تأیید نادرست است.");
+    const hit = Object.keys(users).find(k => users[k].email === email);
+    return startSession({ mode:"user", name: hit || email.split("@")[0], email });
+  }
+  if(!user) return authErr("نام کاربری یا ایمیل را وارد کنید.");
+  if(pass.length < 6) return authErr("گذرواژه باید دست‌کم ۶ نویسه باشد.");
+  if(!Object.keys(users).length) return authErr("هنوز حسابی در این مرورگر ساخته نشده؛ سربرگ «ثبت‌نام» را بزنید یا وارد مهمان شوید.");
+  const rec = users[user] || Object.keys(users).map(k => users[k]).find(u => u.email === user);
+  if(!rec || rec.pass !== pass) return authErr("نام کاربری/گذرواژه نادرست است (حساب‌ها فقط در همین مرورگر ذخیره می‌شوند).");
+  return startSession({ mode:"user", name: user.includes("@") ? user.split("@")[0] : user, email: rec.email || "" });
+}
+$$(".auth-tab").forEach(t => t.addEventListener("click", () => setAuthMode(t.dataset.auth)));
+$("#authSubmit").addEventListener("click", doAuthSubmit);
+$("#authPass").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); doAuthSubmit(); } });
+$("#authCode").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); doAuthSubmit(); } });
+$("#btnOtpMode").addEventListener("click", () => {
+  authOtpOnly = !authOtpOnly;
+  pendingCode = null;
+  $("#authOtpBox").classList.add("hidden");
+  setAuthMode(authMode);
+  toast(authOtpOnly ? "حالت ورود با کد تأیید ایمیل" : "حالت ورود با گذرواژه");
+});
+$("#btnGuest").addEventListener("click", () => startSession({ mode:"guest", name:"مهمان", email:"" }));
+$("#btnLogout").addEventListener("click", () => {
+  try{ localStorage.removeItem(AUTH_KEY); }catch(e){}
+  session = null; pendingCode = null;
+  applyPermissions();
+  showGate();
+  toast("از حساب خارج شدید.");
+});
+function applySession(){
+  session = readSession();
+  setAuthMode("login");
+  if(session) hideGate(); else showGate();
+  applyPermissions();
+}
 /* ── راه‌اندازی ────────────────────────────────────── */
 buildFilterChips();
 cameras = load();
@@ -2457,6 +3082,7 @@ netStatus();
 setupPWA();
 cleanupOldSW();
 applyTheme(theme, false);
+applySession();
 moveIndicator();
 syncCompass();
 if(document.fonts && document.fonts.ready && document.fonts.ready.then){
