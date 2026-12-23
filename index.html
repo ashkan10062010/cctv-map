@@ -1629,8 +1629,8 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
    revoke all on function public.create_group_room(text, text[]) from public;
    grant execute on function public.create_group_room(text, text[]) to authenticated;
    ════════════════════════════════════════════════════════════════ */
-const SUPABASE_URL = "https://pkbjmqagzvkdfkzfacow.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_uN6ZBoLB0QR4LitiXWFLiA_TFGcTj1W";
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
 let sb = null;
 function hasSupabaseConfig(){
   return !!(window.supabase && typeof window.supabase.createClient === "function" &&
