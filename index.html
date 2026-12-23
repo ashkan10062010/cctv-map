@@ -1635,8 +1635,8 @@ let sb = null;
 function hasSupabaseConfig(){
   return !!(window.supabase && typeof window.supabase.createClient === "function" &&
     typeof SUPABASE_URL === "string" && typeof SUPABASE_ANON_KEY === "string" &&
-    /^https?:\/\//.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 30 &&
-    SUPABASE_URL.indexOf("https://pkbjmqagzvkdfkzfacow.supabase.co") === -1 && SUPABASE_ANON_KEY.indexOf("sb_publishable_uN6ZBoLB0QR4LitiXWFLiA_TFGcTj1W") === -1);
+    /^https?:\/\//.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 20 &&
+    SUPABASE_URL.indexOf("YOUR_") === -1 && SUPABASE_ANON_KEY.indexOf("YOUR_") === -1);
 }
 function initSupabase(){
   if(!hasSupabaseConfig()) return null;
@@ -3906,10 +3906,19 @@ async function chatCreateGroup(){
   const name = (window.prompt("نام گروه را وارد کنید:") || "").trim();
   if(!name) return;
   const membersRaw = (window.prompt("نام‌های کاربری کاربران را با کاما جدا کنید (اختیاری):", "") || "").trim();
+  const names = membersRaw.split(/[,،\s]+/).map(s => s.trim()).filter(Boolean);
+  if(typeof sb.rpc === "function"){
+    const { data:rid, error } = await sb.rpc("create_group_room", { title:name, member_usernames:names });
+    if(!error && rid){
+      chatKind = "group"; const kg = ddGet("chatKind"); if(kg) kg.value = "group";
+      await chatLoadRooms(); await chatOpen(rid);
+      toast("گروه ساخته شد.");
+      return;
+    }
+  }
   const { data:room, error } = await sb.from("rooms").insert({ type:"group", name, created_by:session.sbId }).select().single();
   if(error){ toast(faErr(error.message)); return; }
   await sb.from("room_members").insert({ room_id:room.id, user_id:session.sbId, role:"admin" });
-  const names = membersRaw.split(/[,،\s]+/).map(s => s.trim()).filter(Boolean);
   for(const n of names){
     const { data:pf } = await sb.from("profiles").select("id").eq("username", n).maybeSingle();
     if(pf) await sb.from("room_members").insert({ room_id:room.id, user_id:pf.id, role:"member" });
