@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
 <meta name="theme-color" content="#F4F1EA">
-<meta name="description" content="دیدبان — ثبت موقعیت دوربین‌های نظارتی، نقشه‌برداری دستی بدون نیاز به کلید API">
+<meta name="description" content="دیدبان — ثبت موقعیت دوربین‌های محله، نقشه‌برداری دستی بدون نیاز به کلید API">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="دیدبان">
@@ -192,6 +192,35 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
   background:var(--card);display:grid;place-items:center;color:var(--ink);transition:transform .12s,background .14s}
 .addr-refresh:active{transform:scale(.93);background:#EFEAE0}
 .addr-refresh:disabled{opacity:.4}
+/* فاصله تا نزدیک‌ترین دوربین */
+.near{display:none;align-items:center;gap:8px;background:var(--elev);border:1px dashed var(--line);
+  border-radius:7px;padding:6px 10px;margin-bottom:8px;font-size:11.5px;font-weight:700;color:var(--ink2)}
+.near.show{display:flex}
+.near b{margin-inline-start:auto;font-size:13px;font-weight:800;color:var(--cyan);white-space:nowrap}
+.near b.near-close{color:var(--orange)}
+/* ثبت سریع / پیاپی */
+.quick-toggle{display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:1.5px solid var(--line);
+  border-radius:8px;padding:10px 11px;margin-top:12px;cursor:pointer;
+  transition:border-color .18s cubic-bezier(.22,1,.36,1),background .18s}
+.quick-toggle.on{border-color:var(--cyan);background:var(--info-bg)}
+.quick-toggle input{width:20px;height:20px;accent-color:var(--cyan);margin:2px 0 0;flex:0 0 auto;cursor:pointer}
+.quick-toggle b{display:block;font-size:13px;font-weight:800;line-height:1.7}
+.quick-toggle small{display:block;font-size:11px;font-weight:600;color:var(--ink2);line-height:1.75;margin-top:2px}
+/* مرتب‌سازی و فیلترهای کیفیت داده */
+.list-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sortbox{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1.5px solid var(--line);
+  border-radius:8px;padding:5px 10px;min-height:38px}
+.sortbox select{background:transparent;border:none;outline:none;font-size:13px;font-weight:800;color:var(--ink);
+  cursor:pointer;padding:2px 0}
+.qchips{display:flex;gap:6px;flex-wrap:wrap}
+.qchip{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:7px 12px;
+  font-size:12px;font-weight:700;color:var(--ink2);min-height:38px;transition:all .16s cubic-bezier(.22,1,.36,1)}
+.qchip.on{background:var(--rose);border-color:var(--rose);color:#fff}
+.qchip:active{transform:scale(.96)}
+/* نوار سلامت داده */
+.healthbar{height:8px;border-radius:6px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
+.healthbar i{display:block;height:100%;width:0;background:var(--cyan);border-radius:6px;
+  transition:width .5s cubic-bezier(.22,1,.36,1)}
 /* راهنمای انواع دوربین — بدون سرریز یا هم‌پوشانی متن */
 .tgrid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:14px;align-items:stretch}
 .tcard{background:var(--card);border:1px solid var(--ink);border-radius:8px;padding:11px 12px 10px;
@@ -453,15 +482,24 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 [data-theme="dark"] .field input{background:var(--elev);border-radius:4px 4px 0 0;padding-inline:6px}
 [data-theme="dark"] .field input:focus{background:#2C2925}
 /* ─── نشانگر شمال و کلید پویه ─── */
-.compass{position:absolute;left:10px;bottom:calc(130px + env(safe-area-inset-bottom));z-index:1300;
-  width:46px;height:46px;border-radius:50%;padding:0;background:rgba(28,26,23,.86);
+.compass-wrap{position:absolute;left:10px;bottom:calc(130px + env(safe-area-inset-bottom));z-index:1300;
+  display:flex;flex-direction:column;align-items:center;gap:5px}
+.compass{position:relative;width:46px;height:46px;border-radius:50%;padding:0;background:rgba(28,26,23,.86);
   border:1px solid rgba(255,253,248,.5);box-shadow:0 6px 16px rgba(0,0,0,.3);
-  display:grid;place-items:center;transition:transform .18s cubic-bezier(.22,1,.36,1),background .18s}
+  display:grid;place-items:center;transition:transform .18s cubic-bezier(.22,1,.36,1),background .18s,border-color .2s}
 .compass:active{transform:scale(.92)}
+.compass.live{border-color:var(--orange);background:rgba(28,26,23,.94)}
 .compass svg{display:block}
 .compass-n{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:var(--orange);color:#fff;
   font-size:9.5px;font-weight:800;line-height:1.5;padding:0 5px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-@media (min-width:900px){ .compass{bottom:20px;left:20px} }
+.compass-read{font-size:10.5px;font-weight:800;color:#FFFDF8;background:rgba(28,26,23,.88);
+  border:1px solid rgba(255,253,248,.35);border-radius:6px;padding:1px 7px;line-height:1.7;white-space:nowrap}
+.compass-state{font-size:9px;font-weight:800;color:#C9C2B6;background:rgba(28,26,23,.82);border-radius:6px;
+  padding:0 6px;line-height:1.8;white-space:nowrap;transition:color .2s,background .2s}
+.compass-state.on{color:#7FE7C4;background:rgba(10,40,33,.9)}
+.compass-state.warn{color:#FFC98F;background:rgba(52,32,14,.92)}
+.compass-state.off{color:#FF9C86;background:rgba(52,20,16,.92)}
+@media (min-width:900px){ .compass-wrap{bottom:20px;left:20px} }
 .theme-btn{position:relative;flex:0 0 auto;width:34px;height:34px;border-radius:9px;background:var(--card);
   border:1px solid var(--ink);display:grid;place-items:center;color:var(--ink);
   transition:transform .18s cubic-bezier(.22,1,.36,1),background .16s}
@@ -500,14 +538,14 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
   <!-- ══ نوار بالا ══ -->
   <header class="appbar tex">
     <div class="brand">
-      <svg width="26" height="26" viewBox="0 0 34 34" aria-hidden="true">
-        <circle cx="17" cy="17" r="13" fill="none" stroke="#1C1A17" stroke-width="2.2"/>
-        <circle cx="17" cy="17" r="5.5" fill="#E4572E"/>
-        <path d="M17 0v7M17 27v7M0 17h7M27 17h7" stroke="#1C1A17" stroke-width="2.2"/>
+      <svg class="brand-mark" width="26" height="26" viewBox="0 0 34 34" aria-hidden="true">
+        <circle cx="17" cy="17" r="13" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <circle cx="17" cy="17" r="5.5" class="core"/>
+        <path d="M17 0v7M17 27v7M0 17h7M27 17h7" stroke="currentColor" stroke-width="2.2"/>
       </svg>
       <div>
         <h1>دیدبان</h1>
-        <span class="sub">ثبت موقعیت دوربین‌های نظارتی · نسخهٔ 0.5</span>
+        <span class="sub">ثبت موقعیت دوربین‌های محله · نسخهٔ ۰٫۶</span>
       </div>
     </div>
     <div class="bar-right">
@@ -547,17 +585,21 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
             </svg>
           </button>
         </div>
-        <!-- نشانگر شمال -->
-        <button class="compass" id="btnCompass" type="button" aria-label="نشانگر شمال" title="شمال">
-          <span class="compass-n">ش</span>
-          <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-            <g id="compassRose" style="transform-origin:15px 15px;transition:transform .45s cubic-bezier(.22,1,.36,1)">
-              <path d="M15 3.4 L18.6 15 L15 12.4 L11.4 15 Z" fill="#E4572E"/>
-              <path d="M15 26.6 L11.4 15 L15 17.6 L18.6 15 Z" fill="#FFFDF8" opacity=".85"/>
-            </g>
-            <circle cx="15" cy="15" r="1.7" fill="#FFFDF8"/>
-          </svg>
-        </button>
+        <!-- قطب‌نمای زنده -->
+        <div class="compass-wrap">
+          <button class="compass" id="btnCompass" type="button" aria-label="فعال‌سازی قطب‌نمای زنده" title="قطب‌نما — برای فعال‌سازی ضربه بزنید">
+            <span class="compass-n">ش</span>
+            <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+              <g id="compassRose" style="transform-origin:15px 15px;transition:transform .12s linear">
+                <path d="M15 3.4 L18.6 15 L15 12.4 L11.4 15 Z" fill="#E4572E"/>
+                <path d="M15 26.6 L11.4 15 L15 17.6 L18.6 15 Z" fill="#FFFDF8" opacity=".85"/>
+              </g>
+              <circle cx="15" cy="15" r="1.7" fill="#FFFDF8"/>
+            </svg>
+          </button>
+          <span class="compass-read mono" id="compassRead" aria-live="polite">—</span>
+          <span class="compass-state" id="compassState">در انتظار</span>
+        </div>
         <div class="notices" id="notices"></div>
         <div class="reticle" id="reticle">
           <svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true">
@@ -598,6 +640,10 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
                   <rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>
                 </svg>
               </button>
+            </div>
+            <div class="near" id="nearRow">
+              <span class="micro">نزدیک‌ترین دوربین ثبت‌شده</span>
+              <b class="mono" id="nearVal">—</b>
             </div>
             <div class="pinrow">
               <button class="btn-ghost small" id="clearPin" disabled>
@@ -663,9 +709,13 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
             <div class="fsec-h"><span class="num mono">04</span><span class="micro">زاویه دید — اختیاری (روی نقشه به‌صورت گوی جهت نمایش داده می‌شود)</span><span class="rule"></span></div>
             <div class="chips" id="fovChips">
               <button class="chip" data-fov="شمال">شمال</button>
-              <button class="chip" data-fov="جنوب">جنوب</button>
+              <button class="chip" data-fov="شمال&#8204;شرق">شمال‌شرق</button>
               <button class="chip" data-fov="شرق">شرق</button>
+              <button class="chip" data-fov="جنوب&#8204;شرق">جنوب‌شرق</button>
+              <button class="chip" data-fov="جنوب">جنوب</button>
+              <button class="chip" data-fov="جنوب&#8204;غرب">جنوب‌غرب</button>
               <button class="chip" data-fov="غرب">غرب</button>
+              <button class="chip" data-fov="شمال&#8204;غرب">شمال‌غرب</button>
               <button class="chip" data-fov="۳۶۰ درجه">۳۶۰ درجه</button>
             </div>
           </div>
@@ -673,6 +723,13 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           <div class="fsec" style="padding-bottom:8px">
             <div class="fsec-h"><span class="num mono">05</span><span class="micro">ثبت</span><span class="rule"></span></div>
             <div class="err-msg" id="coordErr" style="margin-bottom:6px"></div>
+            <label class="quick-toggle" id="quickRow">
+              <input type="checkbox" id="inQuick">
+              <span>
+                <b>ثبت سریع / پیاپی</b>
+                <small>بعد از ثبت، پین و مختصات روی نقشه می‌ماند و فقط عنوان، نوع و زاویه دید پاک می‌شود؛ برای ثبت دوربین بعدی همان حواله.</small>
+              </span>
+            </label>
             <div class="actions-row">
               <button class="btn-primary" id="btnSubmit">ثبت دوربین</button>
               <a class="link-map" id="lnkGmaps" href="https://www.google.com/maps" target="_blank" rel="noopener">
@@ -707,6 +764,20 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
             </button>
           </label>
           <div class="fchips" id="fChips" role="group" aria-label="فیلتر بر اساس نوع دوربین"></div>
+          <div class="list-tools">
+            <label class="sortbox">
+              <span class="micro">مرتب‌سازی</span>
+              <select id="fSort" aria-label="مرتب‌سازی فهرست دوربین‌ها">
+                <option value="new">جدیدترین</option>
+                <option value="old">قدیمی‌ترین</option>
+                <option value="code">کد دوربین</option>
+              </select>
+            </label>
+            <div class="qchips" id="qChips" role="group" aria-label="فیلترهای کیفیت داده">
+              <button type="button" class="qchip" data-flag="noaddr" aria-pressed="false">بدون نشانی</button>
+              <button type="button" class="qchip" data-flag="nofov" aria-pressed="false">بدون زاویه دید</button>
+            </div>
+          </div>
           <div class="fcount" id="fCount" aria-live="polite"></div>
         </div>
         <div id="listBody"></div>
@@ -746,8 +817,13 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           <div class="kv"><span>نوع‌های استفاده‌شده</span><b id="statTypes">—</b></div>
           <div class="kv"><span>آخرین ثبت</span><b id="statLast">—</b></div>
           <div class="kv"><span>فضای مصرفی (LocalStorage)</span><b class="mono" id="statSize">۰ KB</b></div>
+          <div class="kv"><span>رکوردهای بدون نشانی</span><b class="mono" id="statNoAddr">۰</b></div>
+          <div class="kv"><span>رکوردهای بدون زاویه دید</span><b class="mono" id="statNoFov">۰</b></div>
+          <div class="kv"><span>کامل بودن داده‌ها</span><b class="mono" id="statHealth">—</b></div>
+          <div class="healthbar" aria-hidden="true"><i id="healthBar"></i></div>
+          <div class="kv" style="margin-top:6px"><span>آخرین خروجی (JSON / CSV)</span><b id="statExport">هرگز</b></div>
           <div class="kv"><span>ذخیره‌سازی خودکار</span><b style="color:var(--cyan)">فعال</b></div>
-          <div class="kv"><span>نسخهٔ برنامه</span><b>0.5</b></div>
+          <div class="kv"><span>نسخهٔ برنامه</span><b>۰٫۶</b></div>
           <div class="kv"><span>نام برنامه</span><b>دیدبان</b></div>
           <div class="kv"><span>حالت نمایش</span>
             <b style="display:flex;gap:8px;align-items:center;justify-content:flex-end">
@@ -772,7 +848,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
             <h2>راهنما</h2>
           </div>
         </div>
-        <p class="note">هرچه برای ثبت یک دوربین، فهمیدن نوع آن، خواندن نقشه و نصب برنامه لازم دارید — به زبان ساده، برای شما.</p>
+        <p class="note">هرچه برای ثبت یک دوربین، فهمیدن نوع آن، خواندن نقشه و نصب برنامه لازم دارید — به زبان ساده، برای همسایه‌ها.</p>
         <div class="panel">
           <div class="panel-h"><span class="num mono">A</span><h3>شروع کار</h3></div>
           <div class="docs">
@@ -783,11 +859,12 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
               <li>دکمهٔ آبی «موقعیت فعلی من (GPS)» موقعیت تازه را با دقت به متر می‌آورد و دایرهٔ خطا را روی نقشه می‌کشد.</li>
               <li>عنوان، نوع دوربین و زاویه دید را انتخاب و «ثبت دوربین» را بزنید. اگر پین را اشتباه گذاشتید، «پاک‌کردن پین موقت» را بزنید.</li>
               <li><b>آدرس متنی</b> به‌صورت خودکار از روی مختصات خوانده می‌شود و همیشه قابل ویرایش است. اگر خودتان متنی نوشتید، با جابه‌جایی‌های کوچک پین پاک یا عوض نمی‌شود؛ فقط دکمهٔ ⟳ «به‌روزرسانی خودکار آدرس» آن را تازه می‌کند.</li>
+              <li><b>ثبت سریع / پیاپی:</b> اگر چند دوربین را پشت‌سرهم در یک کوچه ثبت می‌کنید، این گزینه را روشن کنید؛ بعد از هر ثبت، پین و مختصات روی نقشه می‌ماند و فقط عنوان، نوع و زاویه دید پاک می‌شود. حلقهٔ «نزدیک‌ترین دوربین ثبت‌شده» هم فاصله تا آخرین مورد را نشان می‌دهد تا رکورد تکراری نسازید.</li>
             </ol>
           </div>
         </div>
         <div class="panel">
-          <div class="panel-h"><span class="num mono">B</span><h3>انواع دوربین — راهنمای میدانی برای شما</h3></div>
+          <div class="panel-h"><span class="num mono">B</span><h3>انواع دوربین — راهنمای میدانی برای همسایه‌ها</h3></div>
           <p class="note" style="margin-top:0">شش نوعی که در این برنامه استفاده می‌شود؛ بدون اصطلاح فنی، با تکیه بر ظاهر بیرونی و محل معمول نصب. اگر جای دوربین را دیدید، این راهنما کمک می‌کند نوع درست را انتخاب کنید.</p>
           <div class="tgrid">
             <article class="tcard">
@@ -852,6 +929,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
             <ul>
               <li>جستجو در عنوان، آدرس متنی، کد، مختصات، زاویه دید و نوع دوربین؛ چند کلمه با هم (و) جستجو می‌شوند.</li>
               <li>با چیپ‌های نوع دوربین فهرست را فیلتر کنید؛ شمارندهٔ «۳ از ۱۲» تعداد نتایج را نشان می‌دهد.</li>
+              <li><b>مرتب‌سازی:</b> جدیدترین، قدیمی‌ترین یا کد دوربین (<code>CAM-01</code>). <b>فیلترهای کیفیت:</b> «بدون نشانی» و «بدون زاویه دید» رکوردهای ناقص را برای تکمیل جدا می‌کنند و دکمهٔ «کپی نشانی» روی کارت‌هایی که نشانی دارند قرار گرفته است.</li>
             </ul>
             <h4>لایه‌های نقشه</h4>
             <ul>
@@ -879,6 +957,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
               <li>دریافت GPS فقط روی <code>HTTPS</code> یا <code>localhost</code> کار می‌کند.</li>
               <li>اگر دقت GPS بدتر از ۳۰ متر باشد، هشدار نارنجی و پایش زنده فعال می‌شود (داخل ساختمان یا VPN).</li>
               <li><b>حالت نمایش:</b> با دکمهٔ کنار نام «دیدبان» در نوار بالا یا دکمهٔ «تغییر حالت» در برگهٔ پشتیبان، بین حالت <b>روشن</b> و <b>تاریک</b> جابه‌جا شوید. انتخاب شما ذخیره می‌شود و در نخستین بازدید، هم‌راستای سیستم‌عامل انتخاب می‌شود.</li>
+              <li><b>قطب‌نمای زنده:</b> روی نشانگر شمال پایین‌چپ نقشه ضربه بزنید تا سنسور جهت فعال شود (در آی‌اواس یک بار مجوز می‌خواهد). عقربه با فیلتر نرم به سمت واقعی شمال می‌چرخد و زیر آن زاویهٔ لحظه‌ای نمایش داده می‌شود. اگر دستگاه سنسور نداشته باشد، پیام فارسی می‌دهد و شمال همچنان بالای نقشه است.</li>
               <li>داده‌ها فقط در همین مرورگر ذخیره می‌شوند؛ پیش از تعویض گوشی حتماً خروجی JSON بگیرید.</li>
             </ul>
           </div>
@@ -952,7 +1031,12 @@ const TYPES = {
   other:{label:"سایر", color:"#9B3A52"}
 };
 const TYPE_KEYS = Object.keys(TYPES);
-const FOV_BEARING = { "شمال":0, "شرق":90, "جنوب":180, "غرب":270 };
+/* هشت جهت اصلی و فرعی — کلیدها با نیم‌فاصلهٔ استاندارد (ZWNJ)؛ جستجو با حذف ZWNJ انجام می‌شود */
+const FOV_BEARING = {
+  "شمال":0, "شمال\u200cشرق":45, "شرق":90, "جنوب\u200cشرق":135,
+  "جنوب":180, "جنوب\u200cغرب":225, "غرب":270, "شمال\u200cغرب":315
+};
+const fovKey = s => String(s == null ? "" : s).replace(/[\u200c\u200e\u200f]/g, "").trim();
 /* ── وضعیت ─────────────────────────────────────────── */
 let cameras = [];
 let editingId = null;
@@ -963,6 +1047,7 @@ let fovMap = new Map();    // id -> لایهٔ گوی جهت
 let selType = null, selFov = null;
 let lastPos = null;        // آخرین خوانش GPS همین نشست
 let fText = "", fType = "all";
+let fSort = "new", fFlag = null;      // مرتب‌سازی و فیلتر کیفیت فهرست
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
 /* ── متن: نرمال‌سازی برای جستجو ────────────────────── */
 function normText(s){
@@ -1252,6 +1337,26 @@ const distM = (a, b) => {
   const h = Math.sin(dLa/2) ** 2 + Math.cos(a.lat*r) * Math.cos(b.lat*r) * Math.sin(dLo/2) ** 2;
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
 };
+/* ── فاصله تا نزدیک‌ترین دوربین ثبت‌شده ─────────────── */
+function nearestCam(lat, lng){
+  let best = null, bd = Infinity;
+  for(let i = 0; i < cameras.length; i++){
+    const d = distM({ lat, lng }, cameras[i]);
+    if(d < bd){ bd = d; best = cameras[i]; }
+  }
+  return best ? { cam:best, d:bd } : null;
+}
+function updateNear(){
+  const row = $("#nearRow"), val = $("#nearVal");
+  if(!row || !val) return;
+  if(!draft || !cameras.length){ row.classList.remove("show"); return; }
+  const n = nearestCam(draft.lat, draft.lng);
+  if(!n){ row.classList.remove("show"); return; }
+  const txt = n.d < 1000 ? fa(Math.round(n.d)) + " متر" : fa((n.d / 1000).toFixed(1)) + " کیلومتر";
+  val.textContent = txt + " — " + n.cam.code;
+  val.classList.toggle("near-close", n.d < 50);          // نارنجی یعنی احتمال رکورد تکراری در همان کوچه
+  row.classList.add("show");
+}
 function syncCoordUI(){
   const c = draft;
   const txt = c ? coordStr(c.lat, c.lng) : "—";
@@ -1263,6 +1368,7 @@ function syncCoordUI(){
   const cam = editingId && cameras.find(x => x.id === editingId);
   $("#headLabel").textContent = cam ? `در حال ویرایش ${cam.code} — برای باز کردن فرم ضربه بزنید` : "مختصات انتخابی — برای باز کردن فرم ضربه بزنید";
   $("#lnkGmaps").setAttribute("href", c ? `https://www.google.com/maps?q=${c.lat},${c.lng}` : "https://www.google.com/maps");
+  updateNear();
 }
 /* ── نشانی متنی خودکار (Nominatim / OpenStreetMap) ── */
 let addrTouched = false;      // کاربر خودش متن را نوشته → بدون اجازهٔ صریح عوض نمی‌شود
@@ -1351,7 +1457,9 @@ function fovBearing(fov){
   if(!fov) return null;
   const f = toLatinDigits(fov);
   if(/360/.test(f)) return "all";
-  return Object.prototype.hasOwnProperty.call(FOV_BEARING, fov) ? FOV_BEARING[fov] : null;
+  const key = fovKey(fov);
+  for(const k in FOV_BEARING){ if(fovKey(k) === key) return FOV_BEARING[k]; }   // سازگار با رکوردهای قدیمی و بدون نیم‌فاصله
+  return null;
 }
 function destPoint(lat, lng, brg, dist){
   const R = 6371008.8, d = dist / R, b = brg * Math.PI / 180, la = lat * Math.PI / 180, lo = lng * Math.PI / 180;
@@ -1689,6 +1797,9 @@ $("#copyCoord").addEventListener("click", () => {
   copy(coordStr(c.lat, c.lng));
 });
 $("#clearPin").addEventListener("click", dismissDraft);
+/* ثبت سریع / پیاپی */
+const inQuick = $("#inQuick");
+if(inQuick) inQuick.addEventListener("change", () => { $("#quickRow").classList.toggle("on", inQuick.checked); });
 /* نشانی متنی: همیشه قابل ویرایش؛ تایپ کاربر یعنی توقف به‌روزرسانی خودکار */
 $("#inAddr").addEventListener("input", () => {
   clearTimeout(addrTimer); addrTimer = null; addrPending = null;
@@ -1754,7 +1865,7 @@ function startEdit(id){
   if(draftMarker) draftMarker.setIcon(pinIcon(draftColor(), true));
   $("#inTitle").value = c.title;
   $$("#typeChips .chip").forEach(ch => ch.classList.toggle("on", ch.dataset.type === c.type));
-  $$("#fovChips .chip").forEach(ch => ch.classList.toggle("on", !!c.fov && ch.dataset.fov === c.fov));
+  $$("#fovChips .chip").forEach(ch => ch.classList.toggle("on", !!c.fov && fovKey(ch.dataset.fov) === fovKey(c.fov)));
   $("#btnSubmit").textContent = "به‌روزرسانی دوربین";
   $("#btnCancelEdit").classList.remove("hidden");
   syncCoordUI();
@@ -1783,6 +1894,7 @@ $("#btnSubmit").addEventListener("click", () => {
   stopWatch();
   const title = $("#inTitle").value.trim() || "بدون عنوان";
   const address = $("#inAddr").value.trim().slice(0, 200);
+  const quick = !editingId && !!(inQuick && inQuick.checked);      // فقط برای ثبتِ تازه
   let code = "";
   if(editingId){
     const c0 = cameras.find(x => x.id === editingId);
@@ -1798,11 +1910,23 @@ $("#btnSubmit").addEventListener("click", () => {
   } else {
     code = nextCode();
     cameras.unshift({ id:uid(), code, title, address, type:selType, fov:selFov || "", lat:num6(c.lat), lng:num6(c.lng), at:Date.now() });
-    toast("ثبت شد — کد دوربین: " + code);
-    resetForm(false);       // پین موقت پاک می‌شود تا روی مارکر ثبت‌شده نیفتد
+    if(quick){
+      // ثبت سریع/پیاپی: پین و مختصات روی نقشه می‌ماند؛ فقط فیلدهای توصیفی پاک می‌شوند
+      $("#inTitle").value = ""; selType = null; selFov = null;      // فقط عنوان، نوع و زاویه دید پاک می‌شود
+      $$("#typeChips .chip, #fovChips .chip").forEach(x => x.classList.remove("on"));
+      $("#typeErr").classList.remove("show"); $("#coordErr").classList.remove("show");
+      if(draftMarker) draftMarker.setIcon(pinIcon(draftColor(), true));
+      renderDraftFov(); syncCoordUI();
+      toast("ثبت شد — کد دوربین: " + code + " · آمادهٔ ثبت بعدی");
+    } else {
+      toast("ثبت شد — کد دوربین: " + code);
+      resetForm(false);     // پین موقت پاک می‌شود تا روی مارکر ثبت‌شده نیفتد
+    }
   }
   save(); renderMarkers(); renderList();
-  openSheet(false);
+  if(quick && !editingId){
+    if(!window.matchMedia("(pointer:coarse)").matches) setTimeout(() => { const t = $("#inTitle"); if(t) t.focus({preventScroll:true}); }, 140);
+  } else openSheet(false);
 });
 /* ── فهرست، جستجو و فیلتر ──────────────────────────── */
 function fmtDate(ts){
@@ -1823,7 +1947,7 @@ function buildFilterChips(){
     `<button type="button" class="fchip${k === "all" ? " on" : ""}" data-ftype="${k}" aria-pressed="${k === "all"}">${esc(l)}<span class="n mono">۰</span></button>`).join("");
 }
 function updateFilterChips(){
-  const pool = cameras.filter(textMatch);            // شمارنده‌ها بر اساس متن جستجو
+  const pool = cameras.filter(c => textMatch(c) && flagMatch(c));   // شمارنده‌ها بر اساس متن جستجو و فیلتر کیفیت
   $$("#fChips .fchip").forEach(ch => {
     const k = ch.dataset.ftype;
     const n = k === "all" ? pool.length : pool.filter(c => c.type === k).length;
@@ -1833,11 +1957,19 @@ function updateFilterChips(){
     ch.setAttribute("aria-pressed", k === fType ? "true" : "false");
   });
 }
+const flagMatch = c => fFlag === "noaddr" ? !c.address : fFlag === "nofov" ? !c.fov : true;
+function sortList(arr){
+  const a = arr.slice();
+  if(fSort === "old") a.sort((x,y) => (x.at || 0) - (y.at || 0));
+  else if(fSort === "code") a.sort((x,y) => codeNum(x.code) - codeNum(y.code));
+  else a.sort((x,y) => (y.at || 0) - (x.at || 0));
+  return a;
+}
 function renderList(){
   const box = $("#listBody");
   const total = cameras.length;
-  const items = cameras.filter(c => typeMatch(c) && textMatch(c));
-  const filtered = !!fText || fType !== "all";
+  const items = sortList(cameras.filter(c => typeMatch(c) && textMatch(c) && flagMatch(c)));
+  const filtered = !!fText || fType !== "all" || !!fFlag;
   $("#listCount").textContent = filtered ? `${fa(items.length)} از ${fa(total)}` : fa(total);
   $("#listBar").classList.toggle("hidden", total === 0);
   $("#fSearchClear").classList.toggle("hidden", !$("#fSearch").value);
@@ -1885,14 +2017,16 @@ function renderList(){
         <button class="act" data-act="edit">ویرایش مختصات</button>
         <button class="act" data-act="gmaps">باز کردن در گوگل‌مپ</button>
         <button class="act" data-act="copy">کپی مختصات</button>
+        ${c.address ? `<button class="act wide" data-act="copyaddr">کپی نشانی</button>` : ""}
         <button class="act danger wide" data-act="del">حذف</button>
       </div>
     </article>`;
   }).join("");
 }
 function resetFilters(){
-  fText = ""; fType = "all";
+  fText = ""; fType = "all"; fFlag = null;
   $("#fSearch").value = "";
+  $$("#qChips .qchip").forEach(b => { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); });
   renderList();
 }
 $("#fSearch").addEventListener("input", e => {
@@ -1904,6 +2038,18 @@ $("#fChips").addEventListener("click", e => {
   const b = e.target.closest("[data-ftype]");
   if(!b) return;
   fType = b.dataset.ftype;
+  renderList();
+});
+$("#fSort").addEventListener("change", e => { fSort = e.target.value || "new"; renderList(); });
+$("#qChips").addEventListener("click", e => {
+  const b = e.target.closest("[data-flag]");
+  if(!b) return;
+  fFlag = (fFlag === b.dataset.flag) ? null : b.dataset.flag;      // دوباره زدن = برداشتن فیلتر
+  $$("#qChips .qchip").forEach(x => {
+    const on = x.dataset.flag === fFlag;
+    x.classList.toggle("on", on);
+    x.setAttribute("aria-pressed", on ? "true" : "false");
+  });
   renderList();
 });
 $("#listBody").addEventListener("click", async e => {
@@ -1925,6 +2071,7 @@ $("#listBody").addEventListener("click", async e => {
   else if(act === "edit") startEdit(id);
   else if(act === "gmaps") window.open(`https://www.google.com/maps?q=${c.lat},${c.lng}`, "_blank", "noopener");
   else if(act === "copy") copy(coordStr(c.lat, c.lng));
+  else if(act === "copyaddr"){ if(c.address) copy(c.address); else toast("این رکورد نشانی ندارد."); }
   else if(act === "del"){
     const t = TYPES[c.type] || TYPES.other;
     const ok = await askModal({
@@ -1954,7 +2101,8 @@ const stamp = () => new Date().toISOString().slice(0,10);
 $("#btnExportJson").addEventListener("click", () => {
   if(!cameras.length){ toast("داده‌ای برای خروجی گرفتن وجود ندارد."); return; }
   download(`cctv-backup-${stamp()}.json`, "application/json;charset=utf-8",
-    JSON.stringify({ app:"دیدبان", version:5, appVersion:"0.5", home:{ city:HOME_NAME, lat:HOME.lat, lng:HOME.lng }, exported:new Date().toISOString(), cameras }, null, 2));
+    JSON.stringify({ app:"دیدبان", version:6, appVersion:"0.6", home:{ city:HOME_NAME, lat:HOME.lat, lng:HOME.lng }, exported:new Date().toISOString(), cameras }, null, 2));
+  try{ localStorage.setItem("cctv_last_export_v1", String(Date.now())); }catch(e){}
   toast("فایل JSON ذخیره شد.");
 });
 $("#btnExportCsv").addEventListener("click", () => {
@@ -1965,6 +2113,7 @@ $("#btnExportCsv").addEventListener("click", () => {
   const rows = cameras.map(c => [q(c.code || ""), q(c.title), q(c.address || ""), q(c.type), q((TYPES[c.type]||TYPES.other).label), q(c.fov || ""),
     (+c.lat).toFixed(6), (+c.lng).toFixed(6), q(fmtDate(c.at)), q(c.updatedAt ? fmtDate(c.updatedAt) : "")].join(","));
   download(`cctv-${stamp()}.csv`, "text/csv;charset=utf-8", "\uFEFF" + head.map(q).join(",") + "\r\n" + rows.join("\r\n"));
+  try{ localStorage.setItem("cctv_last_export_v1", String(Date.now())); }catch(e){}
   toast("فایل CSV ذخیره شد.");
 });
 /* ادغام بدون تکرار: هم‌شناسه، یا هم‌عنوان با فاصلهٔ کمتر از ۵ متر */
@@ -2065,6 +2214,17 @@ function renderStats(){
   let kb = 0;
   try{ kb = ((localStorage.getItem(KEY) || "").length) / 1024; }catch(e){}
   $("#statSize").textContent = fa(kb.toFixed(1)) + " KB";
+  /* سلامت داده — فقط نمایش؛ هیچ ورودی/خروجی را مسدود نمی‌کند */
+  const noAddr = cameras.filter(c => !c.address).length;
+  const noFov = cameras.filter(c => !c.fov).length;
+  $("#statNoAddr").textContent = fa(noAddr);
+  $("#statNoFov").textContent = fa(noFov);
+  const pct = cameras.length ? Math.round(((cameras.length * 2 - noAddr - noFov) / (cameras.length * 2)) * 100) : 0;
+  $("#statHealth").textContent = cameras.length ? fa(pct) + "٪" : "—";
+  $("#healthBar").style.width = (cameras.length ? pct : 0) + "%";
+  let lastExp = 0;
+  try{ lastExp = +localStorage.getItem("cctv_last_export_v1") || 0; }catch(e){}
+  $("#statExport").textContent = lastExp ? fmtDate(lastExp) : "هرگز";
 }
 /* ── نماها ─────────────────────────────────────────── */
 function switchView(name){
@@ -2117,24 +2277,108 @@ function toggleTheme(){
   const el = document.getElementById(id);
   if(el) el.addEventListener("click", toggleTheme);
 });
-/* ── نشانگر شمال ───────────────────────────────────── */
-function syncCompass(){
-  const rose = document.getElementById("compassRose");
-  if(!rose || !map.getBearing) return;
-  const b = map.getBearing() || 0;                 // چرخش نقشه (در صورت پشتیبانی) — پیش‌فرض ۰
-  rose.style.transform = "rotate(" + (-b) + "deg)";
+/* ── قطب‌نمای زنده (سنسور جهت‌نما) ──────────────────── */
+const compassRoseEl = document.getElementById("compassRose");
+const compassBtn = document.getElementById("btnCompass");
+const compassReadEl = document.getElementById("compassRead");
+const compassStateEl = document.getElementById("compassState");
+const REDUCED = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches:false };
+let compassSmooth = null;      // مقدار نرم‌شده (فیلتر کم‌گذر ضد لرزش)
+let compassRaf = 0, compassTimer = 0, compassLastPaint = 0;
+let compassStarted = false, compassGotData = false;
+function compassState(txt, cls){
+  if(!compassStateEl) return;
+  compassStateEl.textContent = txt;
+  compassStateEl.className = "compass-state" + (cls ? " " + cls : "");
 }
-const btnCompass = document.getElementById("btnCompass");
-if(btnCompass) btnCompass.addEventListener("click", () => {
-  const b = (map.getBearing && map.getBearing()) || 0;
-  if(Math.abs(b) > 0.1){
-    if(map.setBearing) map.setBearing(0);
-    syncCompass();
-    toast("نقشه به سمت شمال بازگشت؛ شمال در بالای نقشه است.");
-  } else {
-    toast("شمال در بالای نقشه قرار دارد");
+function compassText(deg){
+  if(deg === null || !isFinite(deg)) return "—";
+  const d = ((Math.round(deg) % 360) + 360) % 360;
+  return (d <= 10 || d >= 350 ? "ش " : "") + fa(d) + "°";      // مثال: «ش ۰°» یا «۲۴۵°»
+}
+function pushHeading(h){
+  if(compassSmooth === null){ compassSmooth = h; return; }
+  const diff = ((h - compassSmooth + 540) % 360) - 180;         // کوتاه‌ترین مسیر چرخش
+  compassSmooth = (compassSmooth + diff * 0.14 + 360) % 360;    // فیلتر کم‌گذر؛ عقربه نمی‌لرزد
+}
+function paintCompass(){
+  if(compassSmooth === null) return;
+  const b = (map.getBearing && map.getBearing()) || 0;          // چرخش خودِ نقشه (در صورت پشتیبانی)
+  if(compassRoseEl) compassRoseEl.style.transform = "rotate(" + (-(compassSmooth + b)) + "deg)";
+  if(compassReadEl) compassReadEl.textContent = compassText(compassSmooth);
+}
+function compassLoop(ts){
+  if(!compassStarted) return;
+  const slow = !!(REDUCED && REDUCED.matches);                  // احترام به «کاهش حرکت»
+  if(!slow || !compassLastPaint || ts - compassLastPaint > 250){
+    paintCompass();
+    compassLastPaint = ts;
   }
+  compassRaf = requestAnimationFrame(compassLoop);
+}
+function compassFail(msg){
+  compassStarted = false; compassGotData = false;
+  if(compassRaf){ cancelAnimationFrame(compassRaf); compassRaf = 0; }
+  clearTimeout(compassTimer);
+  compassState("بدون سنسور", "off");
+  if(compassBtn) compassBtn.classList.remove("live");
+  notice("compass", msg, "warn", false);
+  toast("سنسور جهت‌نما در دسترس نیست.");
+}
+function compassSensor(e){
+  let h = null;
+  if(e && typeof e.webkitCompassHeading === "number" && isFinite(e.webkitCompassHeading)) h = e.webkitCompassHeading;  // iOS Safari
+  else if(e && e.absolute === true && typeof e.alpha === "number" && isFinite(e.alpha)) h = (360 - e.alpha) % 360;     // اندروید / deviceorientationabsolute
+  if(h === null) return;
+  compassGotData = true;
+  clearTimeout(compassTimer);
+  pushHeading(h);
+  compassState("فعال", "on");
+  if(compassBtn) compassBtn.classList.add("live");
+}
+function startCompass(){
+  compassStarted = true;
+  window.addEventListener("deviceorientationabsolute", compassSensor, true);
+  window.addEventListener("deviceorientation", compassSensor, true);
+  if(!compassRaf) compassRaf = requestAnimationFrame(compassLoop);
+  clearTimeout(compassTimer);
+  compassTimer = setTimeout(() => {                              // داده نرسید → پیام شفاف، نه یخ زدن بی‌صدا
+    if(compassGotData) return;
+    compassFail("<b>سنسور جهت‌نما داده‌ای نفرستاد.</b> در رایانه یا مرورگرهای بدون سنسور، عقربه حرکت نمی‌کند؛ شمال همچنان بالای نقشه است و ثبت دوربین دست‌نخورده می‌ماند.");
+  }, 2500);
+  if(map.getBearing && Math.abs(map.getBearing() || 0) > 0.1 && map.setBearing) map.setBearing(0);
+}
+function requestCompass(){
+  const DOE = window.DeviceOrientationEvent;
+  if(!DOE){
+    compassFail("<b>این مرورگر از سنسور جهت پشتیبانی نمی‌کند.</b> قطب‌نمای زنده در دسترس نیست؛ شمال همچنان بالای نقشه است.");
+    return;
+  }
+  if(typeof DOE.requestPermission === "function"){               // iOS 13+ — فقط با ضربهٔ کاربر
+    compassState("نیاز به مجوز", "warn");
+    DOE.requestPermission().then(r => {
+      if(r === "granted"){ startCompass(); toast("مجوز داده شد؛ در حال دریافت جهت…"); }
+      else { compassState("نیاز به مجوز", "warn"); toast("مجوز سنسور رد شد؛ قطب‌نمای زنده فعال نشد."); }
+    }).catch(() => { compassState("نیاز به مجوز", "warn"); toast("درخواست مجوز سنسور ممکن نشد."); });
+    return;
+  }
+  startCompass();
+  toast("در حال دریافت جهت از سنسور…");
+}
+if(compassBtn) compassBtn.addEventListener("click", () => {
+  if(compassGotData){                                             // فعال است → فقط راهنمای شمال
+    const b = (map.getBearing && map.getBearing()) || 0;
+    if(Math.abs(b) > 0.1 && map.setBearing){ map.setBearing(0); paintCompass(); toast("نقشه به سمت شمال بازگشت؛ شمال در بالای نقشه است."); }
+    else toast("شمال در بالای نقشه قرار دارد");
+    return;
+  }
+  requestCompass();
 });
+/* وضعیت اولیهٔ نشانگر */
+if(!window.DeviceOrientationEvent) compassState("بدون سنسور", "off");
+else if(typeof window.DeviceOrientationEvent.requestPermission === "function") compassState("نیاز به مجوز", "warn");
+else compassState("در انتظار");
+function syncCompass(){ paintCompass(); }
 map.on("zoom move", syncCompass);
 /* ── وضعیت شبکه ────────────────────────────────────── */
 function netStatus(){
