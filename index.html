@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
 <meta name="theme-color" content="#F4F1EA">
-<meta name="description" content="دیدبان — ثبت موقعیت دوربین‌های محله، نقشه‌برداری دستی بدون نیاز به کلید API">
+<meta name="description" content="دیدبان — ثبت موقعیت دوربین‌های منطقه، نقشه‌برداری دستی بدون نیاز به کلید API">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="دیدبان">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<title>دیدبان — ثبت موقعیت دوربین‌های محله</title>
+<title>دیدبان — ثبت موقعیت دوربین‌های منطقه</title>
 <style>
 :root{
   /* ── حالت روشن (پالت دست‌نخورده) ── */
@@ -563,8 +563,15 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .dd.open .dd-caret{transform:rotate(180deg)}
 .dd-menu{position:absolute;top:calc(100% + 6px);inset-inline:0;z-index:70;background:var(--card);
   border:1.5px solid var(--ink);border-radius:10px;padding:8px;box-shadow:0 14px 30px rgba(0,0,0,.3);
-  flex-direction:column;gap:6px;max-height:272px;overflow-y:auto;transform-origin:top center;
-  animation:ddIn .2s cubic-bezier(.22,1,.36,1) both}
+  flex-direction:column;flex-wrap:nowrap;gap:6px;max-height:260px;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth;
+  transform-origin:top center;animation:ddIn .2s cubic-bezier(.22,1,.36,1) both}
+/* نسخهٔ فشرده برای مرتب‌سازی/فیلتر/نوع گفتگو */
+.dd-sm{position:relative;display:inline-block;min-width:148px}
+.dd-sm .dd-btn{min-height:40px;padding:8px 10px;font-size:13px;border-color:var(--line);gap:6px}
+.dd-sm .dd-btn .dd-val{font-size:13px;font-weight:800}
+.dd-sm .dd-menu{max-height:260px;min-width:100%}
+.dd-sm .dd-menu .chip{min-height:42px;font-size:13px}
 .dd-menu[hidden]{display:none!important}
 .dd-menu .chip{margin:0}
 @keyframes ddIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
@@ -640,6 +647,16 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .tab{font-size:10.5px;gap:2px}
 .otp-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;margin-bottom:4px}
 .otp-row .auth-field{margin-bottom:0}
+/* چشمی گذرواژه — سمت راست (inline-start در RTL) */
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{width:100%;background:var(--elev);border:1.5px solid var(--line);border-radius:8px;
+  padding:11px 46px 11px 12px;font-size:16px;font-weight:600;outline:none;color:var(--ink);direction:ltr}
+.pw-wrap input:focus{border-color:var(--orange)}
+.pw-eye{position:absolute;top:50%;transform:translateY(-50%);inset-inline-start:7px;width:34px;height:34px;
+  border-radius:7px;display:grid;place-items:center;background:transparent;color:var(--ink2);
+  border:1px solid transparent;transition:background .16s,color .16s,transform .16s}
+.pw-eye:active{transform:translateY(-50%) scale(.92);background:var(--press)}
+.pw-eye[aria-pressed="true"]{color:var(--orange);border-color:var(--line)}
 .otp-send{display:flex;flex-direction:column;gap:3px}
 .otp-send .micro{display:block}
 .otp-send .btn-ghost{min-height:46px;padding:9px 8px;font-size:12.5px;white-space:normal;line-height:1.45;text-align:center}
@@ -662,8 +679,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .quota .qbar i{display:block;height:100%;background:var(--orange);width:0;transition:width .4s cubic-bezier(.22,1,.36,1)}
 /* ─── گفتگوی همسایگان ─── */
 .chat-bar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-.chat-bar select{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;
-  font-size:13px;font-weight:700;color:var(--ink);min-height:40px;outline:none;margin-inline-start:auto}
+.chat-bar .dd-sm{margin-inline-start:auto}
 .chat-split{display:grid;grid-template-columns:1fr;gap:10px}
 .chat-list{display:flex;flex-direction:column;gap:7px;max-height:230px;overflow-y:auto}
 .chat-item{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);
@@ -688,6 +704,23 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
   padding:10px 11px;font-size:15px;font-weight:600;outline:none;color:var(--ink)}
 .chat-input input:focus{border-color:var(--orange)}
 .chat-empty{font-size:12.5px;font-weight:700;color:var(--ink2);text-align:center;padding:22px 8px;line-height:1.9}
+/* ─── زنگ اعلان و نقطهٔ تب ─── */
+.bell{position:relative;width:40px;height:40px;border-radius:10px;background:var(--card);border:1.5px solid var(--ink);
+  display:grid;place-items:center;color:var(--ink);flex:0 0 auto;transition:transform .16s,background .16s}
+.bell:active{transform:scale(.92)}
+.bell-badge{position:absolute;top:-7px;inset-inline-end:-7px;min-width:19px;height:19px;border-radius:10px;
+  background:var(--orange);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;
+  padding:0 5px;border:1.5px solid var(--card);font-style:normal}
+.tab-dot{position:absolute;top:9px;inset-inline-start:calc(50% + 12px);width:9px;height:9px;border-radius:50%;
+  background:var(--orange);box-shadow:0 0 0 2px var(--card)}
+.notif-item{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:9px 10px;margin-bottom:8px;
+  display:flex;flex-direction:column;gap:4px}
+.notif-item.unread{border-color:var(--orange);background:var(--warn-bg)}
+.notif-item b{font-size:13px;font-weight:800;color:var(--ink)}
+.notif-item span{font-size:12px;font-weight:600;color:var(--ink);line-height:1.85}
+.notif-item i{font-size:10.5px;font-weight:700;color:var(--ink2);font-style:normal}
+.notif-item .nf-acts{display:flex;gap:6px;margin-top:4px}
+.notif-item .nf-acts .act{flex:1}
 @media (min-width:900px){ .chat-split{grid-template-columns:230px 1fr} .chat-list{max-height:430px} .chat-pane{max-height:430px} }
 </style>
 <script>
@@ -713,7 +746,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
       </svg>
       <div>
         <h1 id="authTitle">دیدبان</h1>
-        <span class="sub">ثبت موقعیت دوربین‌های محله · نسخهٔ ۰٫۸</span>
+        <span class="sub">ثبت موقعیت دوربین‌های منطقه · نسخهٔ ۰٫۹</span>
       </div>
     </div>
     <div class="auth-tabs" role="tablist" aria-label="حالت ورود">
@@ -728,11 +761,25 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
       <input id="authUser" autocomplete="username" placeholder="ali@example.com" dir="ltr"></label>
     <label class="auth-field hidden" id="fEmailWrap"><span class="micro">ایمیل (برای دریافت کد تأیید)</span>
       <input id="authEmail" type="email" autocomplete="email" placeholder="ali@example.com" dir="ltr"></label>
-    <label class="auth-field hidden" id="fPassWrap"><span class="micro">گذرواژه</span>
-      <input id="authPass" type="password" autocomplete="current-password" placeholder="حداقل ۶ نویسه" dir="ltr"></label>
+    <div class="auth-field hidden" id="fPassWrap"><span class="micro">گذرواژه</span>
+      <span class="pw-wrap">
+        <input id="authPass" type="password" autocomplete="current-password" placeholder="حداقل ۶ نویسه" dir="ltr">
+        <button type="button" class="pw-eye" id="eyePass" aria-label="نمایش گذرواژه" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </span>
+    </div>
+    <div class="auth-field hidden" id="fPass2Wrap"><span class="micro">تأیید گذرواژه</span>
+      <span class="pw-wrap">
+        <input id="authPass2" type="password" autocomplete="new-password" placeholder="تکرار گذرواژه" dir="ltr">
+        <button type="button" class="pw-eye" id="eyePass2" aria-label="نمایش تأیید گذرواژه" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </span>
+    </div>
     <div class="otp-row hidden" id="fCodeWrap">
       <label class="auth-field"><span class="micro">کد تأیید ایمیل (۶ رقمی)</span>
-        <input id="authCode" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" dir="ltr" maxlength="6" autocomplete="one-time-code"></label>
+        <input id="authCode" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" dir="ltr" maxlength="6"></label>
       <div class="otp-send">
         <span class="micro">دریافت کد</span>
         <button type="button" class="btn-ghost" id="btnSendOtp">دریافت کد تأیید</button>
@@ -744,6 +791,9 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
     </div>
     <div class="auth-alt">
       <button type="button" class="btn-ghost" id="btnOtpMode">ورود با کد تأیید</button>
+      <button type="button" class="btn-ghost" id="btnForgot">فراموشی گذرواژه</button>
+    </div>
+    <div class="auth-alt">
       <button type="button" class="btn-ghost" id="btnGuest">ورود مهمان</button>
     </div>
     <p class="auth-note">⚠ <b>نکتهٔ فنی:</b> ارسال واقعی ایمیل (OTP) و ذخیرهٔ چندکاربرهٔ مشترک نیازمند یک بک‌اند/سرویس احراز هویت مانند <b>Supabase</b> یا <b>Firebase</b> است. این نسخه یک <b>جریان کاربر-کناری (mock)</b> کامل و قابل آزمایش دارد: ساخت حساب، ورود با گذرواژه یا کد تأیید، و حالت مهمان — همه در همین مرورگر ذخیره می‌شوند.</p>
@@ -760,7 +810,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
       </svg>
       <div>
         <h1>دیدبان</h1>
-        <span class="sub">ثبت موقعیت دوربین‌های محله · نسخهٔ ۰٫۸</span>
+        <span class="sub">ثبت موقعیت دوربین‌های منطقه · نسخهٔ ۰٫۹</span>
       </div>
     </div>
     <div class="bar-right">
@@ -999,14 +1049,20 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           </label>
           <div class="fchips" id="fChips" role="group" aria-label="فیلتر بر اساس نوع دوربین"></div>
           <div class="list-tools">
-            <label class="sortbox">
+            <div class="sortbox">
               <span class="micro">مرتب‌سازی</span>
-              <select id="fSort" aria-label="مرتب‌سازی فهرست دوربین‌ها">
-                <option value="new">جدیدترین</option>
-                <option value="old">قدیمی‌ترین</option>
-                <option value="code">کد دوربین</option>
-              </select>
-            </label>
+              <div class="dd dd-sm" id="fSort" data-value="new" role="listbox" aria-label="مرتب‌سازی فهرست دوربین‌ها">
+                <button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="dd-val"><span class="t">جدیدترین</span></span>
+                  <svg class="dd-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="dd-menu" role="listbox" hidden>
+                  <button type="button" class="chip on" data-val="new" role="option">جدیدترین</button>
+                  <button type="button" class="chip" data-val="old" role="option">قدیمی‌ترین</button>
+                  <button type="button" class="chip" data-val="code" role="option">کد دوربین</button>
+                </div>
+              </div>
+            </div>
             <div class="qchips" id="qChips" role="group" aria-label="فیلترهای کیفیت داده">
               <button type="button" class="qchip" data-flag="noaddr" aria-pressed="false">بدون نشانی</button>
               <button type="button" class="qchip" data-flag="nofov" aria-pressed="false">بدون زاویه دید</button>
@@ -1057,7 +1113,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           <div class="healthbar" aria-hidden="true"><i id="healthBar"></i></div>
           <div class="kv" style="margin-top:6px"><span>آخرین خروجی (JSON / CSV)</span><b id="statExport">هرگز</b></div>
           <div class="kv"><span>ذخیره‌سازی خودکار</span><b style="color:var(--cyan)">فعال</b></div>
-          <div class="kv"><span>نسخهٔ برنامه</span><b>۰٫۸</b></div>
+          <div class="kv"><span>نسخهٔ برنامه</span><b>۰٫۹</b></div>
           <div class="kv"><span>اتصال Supabase</span><b id="statSb">—</b></div>
           <div class="kv"><span>نام برنامه</span><b>دیدبان</b></div>
           <div class="kv"><span>حالت نمایش</span>
@@ -1080,9 +1136,9 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
         </div>
         <div class="panel">
           <div class="panel-h"><span class="num mono">C</span><h3>دوربین‌های دیگران</h3></div>
-          <p class="note" style="margin-top:0">فایل JSON همسایه‌ها را بارگذاری کنید، روی نقشهٔ خود پیش‌نمایش ببینید و فقط با تأیید شما ادغام شود. همه‌چیز محلی است؛ بارگذاری واقعی به فضای اشتراکی (بک‌اند) نیاز دارد.</p>
+          <p class="note" style="margin-top:0">فایل JSON کاربران دیگر را بارگذاری کنید، روی نقشهٔ خود پیش‌نمایش ببینید و فقط با تأیید شما ادغام شود. همه‌چیز روی همین دستگاه ذخیره می‌شود؛ بارگذاری واقعی به فضای اشتراکی (بک‌اند) نیاز دارد.</p>
           <div class="shared-form">
-            <label class="field"><span class="micro">منطقه / محله — الزامی</span><input id="shRegion" placeholder="مثلاً کاشان — بافت قدیم" maxlength="60" autocomplete="off"></label>
+            <label class="field"><span class="micro">منطقه / محدوده — الزامی</span><input id="shRegion" placeholder="مثلاً کاشان — بافت قدیم" maxlength="60" autocomplete="off"></label>
             <label class="field"><span class="micro">توضیح</span><input id="shDesc" placeholder="کوچهٔ امام، نیاز به بازبینی" maxlength="90" autocomplete="off"></label>
             <label class="field"><span class="micro">نام فرستنده — الزامی</span><input id="shBy" placeholder="نام شما" maxlength="40" autocomplete="off"></label>
             <label class="field"><span class="micro">فایل JSON پشتیبان</span><input type="file" id="shFile" accept="application/json,.json"></label>
@@ -1094,12 +1150,26 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
               <input id="shSearch" type="search" placeholder="جستجو: منطقه، توضیح، فرستنده…" autocomplete="off" aria-label="جستجو در فایل‌های اشتراکی">
             </label>
-            <select id="shRegionFilter" aria-label="فیلتر بر اساس منطقه"><option value="all">همهٔ مناطق</option></select>
-            <select id="shSort" aria-label="مرتب‌سازی فایل‌های اشتراکی">
-              <option value="new">جدیدترین</option>
-              <option value="old">قدیمی‌ترین</option>
-              <option value="region">منطقه</option>
-            </select>
+            <div class="dd dd-sm" id="shRegionFilter" data-value="all" role="listbox" aria-label="فیلتر بر اساس منطقه">
+              <button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="dd-val"><span class="t">همهٔ مناطق</span></span>
+                <svg class="dd-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="dd-menu" role="listbox" hidden>
+                <button type="button" class="chip on" data-val="all" role="option">همهٔ مناطق</button>
+              </div>
+            </div>
+            <div class="dd dd-sm" id="shSort" data-value="new" role="listbox" aria-label="مرتب‌سازی فایل‌های اشتراکی">
+              <button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="dd-val"><span class="t">جدیدترین</span></span>
+                <svg class="dd-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="dd-menu" role="listbox" hidden>
+                <button type="button" class="chip on" data-val="new" role="option">جدیدترین</button>
+                <button type="button" class="chip" data-val="old" role="option">قدیمی‌ترین</button>
+                <button type="button" class="chip" data-val="region" role="option">منطقه</button>
+              </div>
+            </div>
           </div>
           <div id="sharedList"></div>
         </div>
@@ -1114,7 +1184,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
             <h2>راهنما</h2>
           </div>
         </div>
-        <p class="note">هرچه برای ثبت یک دوربین، فهمیدن نوع آن، خواندن نقشه و نصب برنامه لازم دارید — به زبان ساده، برای همسایه‌ها.</p>
+        <p class="note">هرچه برای ثبت یک دوربین، فهمیدن نوع آن، خواندن نقشه و نصب برنامه لازم دارید — به زبان ساده، برای کاربران.</p>
         <div class="panel">
           <div class="panel-h"><span class="num mono">A</span><h3>شروع کار</h3></div>
           <div class="docs">
@@ -1130,7 +1200,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           </div>
         </div>
         <div class="panel">
-          <div class="panel-h"><span class="num mono">B</span><h3>انواع دوربین — راهنمای میدانی برای همسایه‌ها</h3></div>
+          <div class="panel-h"><span class="num mono">B</span><h3>انواع دوربین — راهنمای میدانی برای کاربران</h3></div>
           <p class="note" style="margin-top:0">شش نوعی که در این برنامه استفاده می‌شود؛ بدون اصطلاح فنی، با تکیه بر ظاهر بیرونی و محل معمول نصب. اگر جای دوربین را دیدید، این راهنما کمک می‌کند نوع درست را انتخاب کنید.</p>
           <div class="tgrid">
             <article class="tcard">
@@ -1297,6 +1367,17 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
             <h2>حساب</h2>
           </div>
           <span class="cnt mono" id="acctState">—</span>
+          <button class="bell" id="btnBell" type="button" aria-label="اعلان‌ها" title="اعلان‌ها">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            <i class="bell-badge mono hidden" id="bellCount">۰</i>
+          </button>
+        </div>
+        <div class="panel hidden" id="acctNotif">
+          <div class="panel-h">
+            <span class="num mono">N</span><h3>اعلان‌ها</h3>
+            <button class="btn-ghost small" id="btnNotifAll" type="button" style="margin-inline-start:auto">خوانده‌شدن همه</button>
+          </div>
+          <div id="notifList"><div class="chat-empty">اعلانی وجود ندارد.</div></div>
         </div>
 
         <!-- حالت مهمان -->
@@ -1307,7 +1388,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
             <b id="guestQuota">۰ / ۴</b>
             <span class="qbar"><i id="guestQuotaBar"></i></span>
           </div>
-          <p class="note" style="margin-top:0">در حالت مهمان فقط مشاهدهٔ نقشه و فهرست، ثبت حداکثر ۴ دوربین ساده و <b>خروجی پشتیبان</b> ممکن است. برای گفتگو با همسایه‌ها، ادغام فایل‌های مشترک و حذف/ویرایش، وارد حساب شوید.</p>
+          <p class="note" style="margin-top:0">در حالت مهمان فقط مشاهدهٔ نقشه و فهرست، ثبت حداکثر ۴ دوربین ساده و <b>خروجی پشتیبان</b> ممکن است. برای گفتگو با کاربران، ادغام فایل‌های مشترک و حذف/ویرایش، وارد حساب شوید.</p>
           <button class="btn-primary" id="btnOpenAuth" style="width:100%">ورود / ساخت حساب با ایمیل</button>
           <div class="shared-limits" id="acctGuestNote">ورود با ایمیل و کد تأیید از طریق Supabase انجام می‌شود؛ تا زمان تنظیم کلیدها، جریان محلی (mock) فعال می‌ماند.</div>
         </div>
@@ -1329,7 +1410,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           </div>
 
           <div class="acct-tabs" role="tablist" aria-label="بخش‌های حساب">
-            <button type="button" class="auth-tab on" data-acct="profile" role="tab" aria-selected="true">پروفایل</button>
+            <button type="button" class="auth-tab on" data-acct="profile" role="tab" aria-selected="true">ویرایش اطلاعات</button>
             <button type="button" class="auth-tab" data-acct="chat" role="tab" aria-selected="false">گفتگوها (چت)</button>
           </div>
 
@@ -1339,8 +1420,40 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
               <input id="pfUsername" dir="ltr" placeholder="ali_kashan" maxlength="32" autocomplete="username"></label>
             <label class="auth-field"><span class="micro">نام نمایشی</span>
               <input id="pfDisplay" placeholder="علی — بافت قدیم" maxlength="48"></label>
-            <button class="btn-cyan" id="btnSaveProfile" type="button">ذخیرهٔ پروفایل</button>
-            <div class="shared-limits">نام کاربری فقط یک‌بار و پس از نخستین ورود قابل تنظیم است؛ با همین نام، همسایه‌ها شما را در گفتگو پیدا می‌کنند.</div>
+            <button class="btn-cyan" id="btnSaveProfile" type="button">ذخیرهٔ اطلاعات</button>
+            <div class="shared-limits">نام کاربری فقط یک‌بار و پس از نخستین ورود قابل تنظیم است؛ با همین نام، کاربران شما را در گفتگو پیدا می‌کنند.</div>
+
+            <div class="panel-h" style="margin-top:16px"><span class="num mono">B</span><h3>تغییر گذرواژه</h3></div>
+            <div class="auth-field"><span class="micro">گذرواژهٔ فعلی</span>
+              <span class="pw-wrap">
+                <input id="pwCurrent" type="password" autocomplete="current-password" placeholder="گذرواژهٔ فعلی" dir="ltr">
+                <button type="button" class="pw-eye" id="eyeCur" aria-label="نمایش گذرواژهٔ فعلی" aria-pressed="false">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </span>
+            </div>
+            <div class="auth-field"><span class="micro">گذرواژهٔ تازه</span>
+              <span class="pw-wrap">
+                <input id="pwNew" type="password" autocomplete="new-password" placeholder="حداقل ۶ نویسه" dir="ltr">
+                <button type="button" class="pw-eye" id="eyeNew" aria-label="نمایش گذرواژهٔ تازه" aria-pressed="false">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </span>
+            </div>
+            <div class="auth-field"><span class="micro">تأیید گذرواژهٔ تازه</span>
+              <span class="pw-wrap">
+                <input id="pwNew2" type="password" autocomplete="new-password" placeholder="تکرار گذرواژهٔ تازه" dir="ltr">
+                <button type="button" class="pw-eye" id="eyeNew2" aria-label="نمایش تأیید گذرواژه" aria-pressed="false">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </span>
+            </div>
+            <button class="btn-ghost" id="btnChangePw" type="button" style="width:100%">تغییر گذرواژه</button>
+            <div class="shared-limits" id="pwHint">در حالت محلی، گذرواژه فقط در همین مرورگر عوض می‌شود؛ با تنظیم Supabase از <b>auth.updateUser</b> استفاده می‌شود.</div>
+
+            <div class="panel-h" style="margin-top:16px"><span class="num mono">C</span><h3>اعلان‌های سیستم</h3></div>
+            <button class="btn-ghost" id="btnNotifPerm" type="button" style="width:100%">فعال‌سازی اعلان‌های مرورگر</button>
+            <div class="shared-limits" id="notifPermHint">برای دریافت اعلان پیام‌های تازه در پس‌زمینه، مجوز اعلان را از دکمهٔ بالا بدهید.</div>
           </div>
 
           <div class="panel hidden" id="acctChat">
@@ -1348,10 +1461,16 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
             <div class="chat-bar">
               <button class="btn-ghost small" id="btnNewGroup" type="button">+ گروه جدید</button>
               <button class="btn-ghost small" id="btnNewDm" type="button">+ پیام مستقیم</button>
-              <select id="chatKind" aria-label="نوع گفتگو">
-                <option value="group">گروه‌ها</option>
-                <option value="dm">پیام‌های مستقیم</option>
-              </select>
+              <div class="dd dd-sm" id="chatKind" data-value="group" role="listbox" aria-label="نوع گفتگو">
+                <button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="dd-val"><span class="t">گروه‌ها</span></span>
+                  <svg class="dd-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="dd-menu" role="listbox" hidden>
+                  <button type="button" class="chip on" data-val="group" role="option">گروه‌ها</button>
+                  <button type="button" class="chip" data-val="dm" role="option">پیام‌های مستقیم</button>
+                </div>
+              </div>
             </div>
             <div class="chat-split">
               <div class="chat-list" id="chatRooms" role="list"></div>
@@ -1391,6 +1510,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
     <button class="tab" data-view="account" role="tab" aria-selected="false">
       <span class="tab-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span>
       حساب
+      <span class="tab-dot hidden" id="tabDot" aria-hidden="true"></span>
     </button>
   </nav>
 </div>
@@ -1476,15 +1596,47 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 
    -- فعال‌سازی Realtime برای پیام‌ها
    alter publication supabase_realtime add table public.messages;
+
+   -- محدودیت RLS: عضوگذاری گروه فقط توسط سازندهٔ گروه ممکن است؛ بنابراین عضوگذاری
+   -- چندنفره را با این تابع SECURITY DEFINER انجام می‌دهیم (کلاینت فقط rpc را صدا می‌زند).
+   create or replace function public.create_group_room(title text, member_usernames text[])
+   returns uuid
+   language plpgsql
+   security definer
+   set search_path = public
+   as $$
+   declare
+     rid uuid;
+     mid uuid;
+     uname text;
+   begin
+     insert into public.rooms (type, name, created_by)
+     values ('group', title, auth.uid()) returning id into rid;
+     insert into public.room_members (room_id, user_id, role)
+     values (rid, auth.uid(), 'admin');
+     foreach uname in array member_usernames loop
+       select id into mid from public.profiles where username = uname limit 1;
+       if mid is not null and mid <> auth.uid() then
+         insert into public.room_members (room_id, user_id, role)
+         values (rid, mid, 'member')
+         on conflict do nothing;
+       end if;
+     end loop;
+     return rid;
+   end;
+   $$;
+
+   revoke all on function public.create_group_room(text, text[]) from public;
+   grant execute on function public.create_group_room(text, text[]) to authenticated;
    ════════════════════════════════════════════════════════════════ */
-const SUPABASE_URL = "YOUR_SUPABASE_URL";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_URL = "https://pkbjmqagzvkdfkzfacow.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_uN6ZBoLB0QR4LitiXWFLiA_TFGcTj1W";
 let sb = null;
 function hasSupabaseConfig(){
   return !!(window.supabase && typeof window.supabase.createClient === "function" &&
     typeof SUPABASE_URL === "string" && typeof SUPABASE_ANON_KEY === "string" &&
     /^https?:\/\//.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 30 &&
-    SUPABASE_URL.indexOf("YOUR_") === -1 && SUPABASE_ANON_KEY.indexOf("YOUR_") === -1);
+    SUPABASE_URL.indexOf("https://pkbjmqagzvkdfkzfacow.supabase.co") === -1 && SUPABASE_ANON_KEY.indexOf("sb_publishable_uN6ZBoLB0QR4LitiXWFLiA_TFGcTj1W") === -1);
 }
 function initSupabase(){
   if(!hasSupabaseConfig()) return null;
@@ -1726,8 +1878,14 @@ document.addEventListener("keydown", e => {
    تا پیام «نقشه در این محدوده موجود نیست» ظاهر نشود. */
 const SAT_MAX_ZOOM = 17;
 const MAP_MAX_ZOOM = 19;
+/* لایهٔ ماهواره‌ای نخست: Google Satellite — بدون کلید و با کیفیت بالا */
+const gsat = L.tileLayer("https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",
+  { maxZoom:MAP_MAX_ZOOM, maxNativeZoom:MAP_MAX_ZOOM, subdomains:["0","1","2","3"],
+    attribution:"Imagery © Google", userAgentZoomLevelFix:true });
+/* پشتیبان: Esri World Imagery — با نگهبان زوم (SAT_MAX_ZOOM) */
 const esri = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   { maxZoom:MAP_MAX_ZOOM, maxNativeZoom:SAT_MAX_ZOOM, attribution:"Imagery © Esri, Maxar, Earthstar Geographics" });
+let satPrimary = "gsat";        // gsat | esri  — پس از چند خطای متوالی به Esri می‌افتد
 const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
   { maxZoom:MAP_MAX_ZOOM, subdomains:"abc", attribution:"© OpenStreetMap contributors" });
 const map = L.map("map", {
@@ -1745,7 +1903,9 @@ try{ const pp = map.getPane("popupPane"); if(pp) pp.style.zIndex = 1350; }catch(
 map.createPane("fov"); map.getPane("fov").style.zIndex = 420; map.getPane("fov").style.pointerEvents = "none";
 let base = null, curLayer = "street";
 /* زوم امن برای لایهٔ ماهواره — هرگز بالاتر از کاشی واقعی نمی‌رویم */
-const safeZ = z => (curLayer === "sat" ? Math.min(z, SAT_MAX_ZOOM) : Math.min(z, MAP_MAX_ZOOM));
+const safeZ = z => (curLayer === "sat"
+  ? Math.min(z, satPrimary === "esri" ? SAT_MAX_ZOOM : MAP_MAX_ZOOM)   // Esri تا ۱۷، گوگل تا ۱۹
+  : Math.min(z, MAP_MAX_ZOOM));
 function watchTiles(layer, id, html, limit){
   let errs = 0;
   layer.on("loading", () => { errs = 0; });
@@ -1771,10 +1931,22 @@ function clampSatZoom(reason){
   setTimeout(() => { satClampLock = false; }, 6000);
   return true;
 }
+/* Google Satellite: چند خطای متوالی → پشتیبان خودکار Esri */
+let gErrs = 0;
+gsat.on("loading", () => { gErrs = 0; });
+gsat.on("tileerror", () => {
+  gErrs++;
+  if(gErrs > 4 && satPrimary === "gsat"){
+    satPrimary = "esri";
+    if(curLayer === "sat" && base === gsat){ if(map.hasLayer(gsat)) map.removeLayer(gsat); base = null; setLayer("sat"); }
+    notice("tile", "<b>تصویر ماهواره‌ای گوگل در دسترس نیست؛ به پشتیبان Esri رفتیم.</b> اگر باز هم کاشی خالی دیدید، به «نقشه خیابان» بروید — ثبت و ویرایش مختصات فعال است.", "warn", false);
+  }
+});
+gsat.on("load", () => { if(gErrs <= 4) dropNotice("tile"); });
 esri.on("loading", () => { satErrs = 0; });
 esri.on("tileerror", () => {
   satErrs++;
-  // زوم بالاتر از حد واقعی کاشی‌ها → عقب‌نشینی نرم به ۱۷ + راهنمای فارسی
+  // زوم بالاتر از حد واقعی کاشی‌های Esri → عقب‌نشینی نرم به ۱۷ + راهنمای فارسی
   if(map.getZoom() > SAT_MAX_ZOOM){ clampSatZoom(); return; }
   if(satErrs > 5){
     notice("tile", "<b>بارگذاری تصویر ماهواره‌ای ممکن نشد.</b> اتصال اینترنت را بررسی کنید یا به «نقشه خیابان» بروید؛ ثبت و ویرایش مختصات همچنان فعال است.", "warn");
@@ -1793,7 +1965,7 @@ function writeLayerPref(v){
 function setLayer(name){
   if(name === "hybrid") name = "street";         // نرمال‌سازی مقدار قدیمی/ذخیره‌شدهٔ «ترکیبی»
   curLayer = name;
-  const next = name === "sat" ? esri : osm;
+  const next = name === "sat" ? (satPrimary === "esri" ? esri : gsat) : osm;
   if(base !== next){
     if(base && map.hasLayer(base)) map.removeLayer(base);
     base = next;
@@ -1801,7 +1973,8 @@ function setLayer(name){
   if(!map.hasLayer(base)) base.addTo(map);
   dropNotice("tile");
   if(name === "sat"){
-    if(map.getZoom() > SAT_MAX_ZOOM) clampSatZoom();   // قبل از نمایش، زوم به حد امن می‌رسد
+    // نگهبان زوم فقط برای کاشی‌های Esri (پشتیبان) لازم است؛ Google تا ۱۹ واقعی دارد
+    if(satPrimary === "esri" && map.getZoom() > SAT_MAX_ZOOM) clampSatZoom();
     else dropNotice("sat");
   } else dropNotice("sat");
   writeLayerPref(name);
@@ -1894,7 +2067,7 @@ function geoParts(r){
            county:r.administrativeSubdivision, city:r.locality,
            suburb:r.localitySubdivision, road:r.streetName, house_number:r.houseNumber };
 }
-/* قالب ایرانی: بزرگ به کوچک — کشور ← استان ← شهرستان ← شهر/محله ← خیابان و پلاک */
+/* قالب ایرانی: بزرگ به کوچک — کشور ← استان ← شهرستان ← شهر/محدوده ← خیابان و پلاک */
 function fmtAddr(r){
   if(!r) return "";
   const a = geoParts(r);
@@ -2630,7 +2803,64 @@ $("#fChips").addEventListener("click", e => {
   fType = b.dataset.ftype;
   renderList();
 });
-$("#fSort").addEventListener("change", e => { fSort = e.target.value || "new"; renderList(); });
+/* ── کامپوننت کشویی عمودیِ اسکرول‌پذیر (جایگزین select بومی) ── */
+function ddInit(el, onChange){
+  if(!el) return null;
+  if(el.__dd) return el.__dd;
+  const menu = el.querySelector(".dd-menu");
+  const valEl = el.querySelector(".dd-val .t");
+  const btn = el.querySelector(".dd-btn");
+  if(!menu || !btn) return null;
+  const api = {
+    el,
+    get value(){ return el.dataset.value || ""; },
+    set value(v){ api.select(v); },
+    select(v){
+      const prev = el.dataset.value;
+      el.dataset.value = v;
+      let found = null;
+      menu.querySelectorAll(".chip").forEach(c => {
+        const on = c.dataset.val === v;
+        c.classList.toggle("on", on);
+        c.setAttribute("aria-selected", on ? "true" : "false");
+        if(on) found = c;
+      });
+      if(valEl) valEl.textContent = found ? found.textContent.trim() : v;
+      closeDD(el);
+      if(found && found.scrollIntoView) found.scrollIntoView({ block:"nearest" });
+      if(onChange && prev !== v) onChange(v);     // جلوگیری از حلقهٔ بی‌نهایت هنگام هم‌زمان‌سازی
+    },
+    options(list, keep){
+      const cur = (keep && list.some(o => o.value === api.value)) ? api.value
+                : (list.length ? list[0].value : "");
+      menu.innerHTML = list.map(o =>
+        `<button type="button" class="chip${o.value === cur ? " on" : ""}" data-val="${esc(o.value)}" role="option" aria-selected="${o.value === cur}">${esc(o.label)}</button>`).join("");
+      el.dataset.value = cur;
+      if(valEl){ const f = menu.querySelector(".chip.on"); valEl.textContent = f ? f.textContent.trim() : cur; }
+    }
+  };
+  el.__dd = api;
+  btn.addEventListener("click", e => { e.stopPropagation(); if(el.classList.contains("open")) closeDD(el); else openDD(el); });
+  menu.addEventListener("click", e => {
+    const c = e.target.closest(".chip");
+    if(c) api.select(c.dataset.val);
+  });
+  el.addEventListener("keydown", e => {
+    const items = Array.from(menu.querySelectorAll(".chip"));
+    const i = items.indexOf(document.activeElement);
+    if(e.key === "Escape"){ e.preventDefault(); closeDD(el); btn.focus(); }
+    else if(e.key === "ArrowDown"){ e.preventDefault(); (items[Math.min(items.length - 1, i + 1)] || items[0] || btn).focus(); }
+    else if(e.key === "ArrowUp"){ e.preventDefault(); (items[Math.max(0, i - 1)] || items[0] || btn).focus(); }
+    else if(e.key === "Home"){ e.preventDefault(); if(items[0]) items[0].focus(); }
+    else if(e.key === "End"){ e.preventDefault(); if(items.length) items[items.length - 1].focus(); }
+    else if((e.key === "Enter" || e.key === " ") && i >= 0){ e.preventDefault(); items[i].click(); }
+  });
+  const first = menu.querySelector(".chip.on") || menu.querySelector(".chip");
+  if(first){ el.dataset.value = first.dataset.val; if(valEl) valEl.textContent = first.textContent.trim(); }
+  return api;
+}
+const ddGet = id => { const el = document.getElementById(id); return el ? el.__dd : null; };
+ddInit($("#fSort"), v => { fSort = v || "new"; renderList(); });
 $("#qChips").addEventListener("click", e => {
   const b = e.target.closest("[data-flag]");
   if(!b) return;
@@ -2692,7 +2922,7 @@ const stamp = () => new Date().toISOString().slice(0,10);
 $("#btnExportJson").addEventListener("click", () => {
   if(!cameras.length){ toast("داده‌ای برای خروجی گرفتن وجود ندارد."); return; }
   download(`cctv-backup-${stamp()}.json`, "application/json;charset=utf-8",
-    JSON.stringify({ app:"دیدبان", version:8, appVersion:"0.8", home:{ city:HOME_NAME, lat:HOME.lat, lng:HOME.lng }, exported:new Date().toISOString(), cameras }, null, 2));
+    JSON.stringify({ app:"دیدبان", version:9, appVersion:"0.9", home:{ city:HOME_NAME, lat:HOME.lat, lng:HOME.lng }, exported:new Date().toISOString(), cameras }, null, 2));
   try{ localStorage.setItem("cctv_last_export_v1", String(Date.now())); }catch(e){}
   toast("فایل JSON ذخیره شد.");
 });
@@ -2804,14 +3034,14 @@ function shClearPreview(){
   const bar = $("#previewBar"); if(bar) bar.classList.remove("show");
 }
 function renderShared(){
-  const box = $("#sharedList"), sel = $("#shRegionFilter"), sortEl = $("#shSort"), search = $("#shSearch");
+  const box = $("#sharedList"), sel = ddGet("shRegionFilter"), sortEl = ddGet("shSort"), search = $("#shSearch");
   if(!box || !sel || !sortEl || !search) return;
   const all = readShared();
   const cur = sel.value || "all";
   const regions = [];
   all.forEach(i => { if(i.region && regions.indexOf(i.region) === -1) regions.push(i.region); });
-  sel.innerHTML = `<option value="all">همهٔ مناطق</option>` + regions.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("");
-  sel.value = regions.indexOf(cur) >= 0 ? cur : "all";
+  sel.options([{ value:"all", label:"همهٔ مناطق" }].concat(regions.map(r => ({ value:r, label:r }))), true);
+  sel.value = (cur === "all" || regions.indexOf(cur) >= 0) ? cur : "all";
   if(isGuest()){
     box.innerHTML = `<div class="shared-empty">در حالت مهمان دسترسی به دوربین‌های دیگران بسته است؛ فقط خروجی پشتیبان فعال است.</div>`;
     return;
@@ -2825,7 +3055,7 @@ function renderShared(){
   else if(sort === "region") items.sort((a,b) => String(a.region).localeCompare(String(b.region), "fa"));
   else items.sort((a,b) => b.at - a.at);
   if(!items.length){
-    box.innerHTML = `<div class="shared-empty">${all.length ? "فایلی با این جستجو/فیلتر پیدا نشد." : "هنوز فایل اشتراکی ثبت نشده است. فایل JSON پشتیبان یک همسایه را بارگذاری کنید."}</div>`;
+    box.innerHTML = `<div class="shared-empty">${all.length ? "فایلی با این جستجو/فیلتر پیدا نشد." : "هنوز فایل اشتراکی ثبت نشده است. فایل JSON پشتیبان یک کاربر دیگر را بارگذاری کنید."}</div>`;
     return;
   }
   box.innerHTML = items.map(it => `<div class="shared-item" data-sh="${esc(it.id)}">
@@ -2883,7 +3113,7 @@ $("#shUpload").addEventListener("click", () => {
   if(isGuest()){ guestBlock("بارگذاری اشتراکی"); return; }
   const region = $("#shRegion").value.trim(), desc = $("#shDesc").value.trim(), by = $("#shBy").value.trim();
   const f = $("#shFile").files && $("#shFile").files[0];
-  if(!region) return toast("منطقه/محله را وارد کنید.");
+  if(!region) return toast("منطقه/محدوده را وارد کنید.");
   if(!by) return toast("نام فرستنده را وارد کنید.");
   if(!f) return toast("اول فایل JSON را انتخاب کنید.");
   if(f.size > SH_MAX_BYTES) return toast("حجم فایل بیش از ۱ مگابایت است.");
@@ -2899,14 +3129,15 @@ $("#shUpload").addEventListener("click", () => {
     writeJSON(SHARED_KEY, list);
     $("#shFile").value = ""; $("#shDesc").value = "";
     renderShared();
+    pushNotif({ title:"فایل اشتراکی تازه", body:region + " — " + fa(parsed.items.length) + " دوربین بارگذاری شد." });
     toast(`${fa(parsed.items.length)} دوربین بارگذاری شد.`);
   };
   rd.onerror = () => toast("خواندن فایل ممکن نشد.");
   rd.readAsText(f, "utf-8");
 });
 $("#shSearch").addEventListener("input", renderShared);
-$("#shRegionFilter").addEventListener("change", renderShared);
-$("#shSort").addEventListener("change", renderShared);
+ddInit($("#shRegionFilter"), () => renderShared());
+ddInit($("#shSort"), () => renderShared());
 $("#sharedList").addEventListener("click", async e => {
   const b = e.target.closest("[data-shact]");
   if(!b) return;
@@ -3152,8 +3383,8 @@ function setupPWA(){
     const big = drawIcon(512).toDataURL("image/png"), small = drawIcon(192).toDataURL("image/png");
     const page = location.origin + location.pathname;
     const mf = {
-      name:"دیدبان — ثبت موقعیت دوربین‌های محله", short_name:"دیدبان",
-      description:"ثبت موقعیت و نقشه‌برداری دوربین‌های محله، بدون نیاز به کلید API",
+      name:"دیدبان — ثبت موقعیت دوربین‌های منطقه", short_name:"دیدبان",
+      description:"ثبت موقعیت و نقشه‌برداری دوربین‌های منطقه، بدون نیاز به کلید API",
       lang:"fa", dir:"rtl", id:page, start_url:page, scope:page.replace(/[^/]*$/, ""),
       display:"standalone", orientation:"portrait", background_color:"#F4F1EA", theme_color:"#F4F1EA",
       icons:[
@@ -3174,7 +3405,11 @@ function cleanupOldSW(){
     if("serviceWorker" in navigator){
       const mine = new URL("./", location.href).href;
       navigator.serviceWorker.getRegistrations()
-        .then(rs => rs.forEach(r => { if(r.scope === mine) r.unregister(); })).catch(() => {});
+        .then(rs => rs.forEach(r => {
+          const u = (r.active && r.active.scriptURL) || (r.waiting && r.waiting.scriptURL) ||
+                    (r.installing && r.installing.scriptURL) || "";
+          if(r.scope === mine && u.indexOf("/sw.js") === -1) r.unregister();   // sw.js جدید حفظ می‌شود
+        })).catch(() => {});
     }
     if(window.caches) caches.keys().then(ks => ks.filter(k => k === "cctv-fa-v1").forEach(k => caches.delete(k))).catch(() => {});
   }catch(e){}
@@ -3189,6 +3424,7 @@ const GUEST_MAX = 4;                       // سقف دوربین در حالت 
 let session = null;                        // {mode:"user"|"guest", name, email}
 let authMode = "login";                    // login | register
 let authOtpOnly = false;                   // ورود با کد تأیید به‌جای گذرواژه
+let authForgot = false;                    // جریان دومرحله‌ای بازنشانی گذرواژه
 let pendingCode = null;
 function readJSON(key, def){ try{ const v = JSON.parse(localStorage.getItem(key)); return v == null ? def : v; }catch(e){ return def; } }
 function writeJSON(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
@@ -3207,15 +3443,48 @@ function hideGate(){
 }
 function setAuthMode(m){
   authMode = m;
-  $$(".auth-tab").forEach(t => { const on = t.dataset.auth === m; t.classList.toggle("on", on); t.setAttribute("aria-selected", on ? "true" : "false"); });
-  const otp = authOtpOnly || m === "register";
-  $("#fUserWrap").classList.toggle("hidden", authOtpOnly && m === "login");
-  $("#fPassWrap").classList.toggle("hidden", authOtpOnly && m === "login");
-  $("#fEmailWrap").classList.toggle("hidden", !otp);
-  $("#fCodeWrap").classList.toggle("hidden", !otp);
-  $("#authSubmit").textContent = m === "register" ? "ساخت حساب" : (authOtpOnly ? "ورود با کد تأیید" : "ورود");
+  $$(".auth-tab").forEach(t => {
+    const on = !authForgot && t.dataset.auth === m;
+    t.classList.toggle("on", on);
+    t.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  const needEmail = authForgot || authOtpOnly || m === "register";
+  const needCode  = authForgot || authOtpOnly || m === "register";
+  const needPass  = authForgot || !authOtpOnly || m === "register";
+  const needPass2 = authForgot || m === "register";
+  $("#fUserWrap").classList.toggle("hidden", authForgot || (authOtpOnly && m === "login"));
+  $("#fEmailWrap").classList.toggle("hidden", !needEmail);
+  $("#fPassWrap").classList.toggle("hidden", !needPass);
+  $("#fPass2Wrap").classList.toggle("hidden", !needPass2);
+  $("#fCodeWrap").classList.toggle("hidden", !needCode);
+  $("#authSubmit").textContent = authForgot ? "بازنشانی گذرواژه"
+    : (m === "register" ? "ساخت حساب" : (authOtpOnly ? "ورود با کد تأیید" : "ورود"));
   $("#btnOtpMode").textContent = authOtpOnly ? "بازگشت به ورود با گذرواژه" : "ورود با کد تأیید";
+  $("#btnForgot").textContent = authForgot ? "بازگشت به ورود" : "فراموشی گذرواژه";
   authErr("");
+}
+/* چشمی نمایش/پنهان‌سازی گذرواژه */
+function wireEye(btnId, inputId){
+  const b = document.getElementById(btnId), i = document.getElementById(inputId);
+  if(!b || !i) return;
+  b.addEventListener("click", () => {
+    const show = i.type === "password";
+    i.type = show ? "text" : "password";
+    b.setAttribute("aria-pressed", show ? "true" : "false");
+    b.setAttribute("aria-label", show ? "پنهان‌سازی گذرواژه" : "نمایش گذرواژه");
+    i.focus({ preventScroll:true });
+  });
+}
+wireEye("eyePass", "authPass");
+wireEye("eyePass2", "authPass2");
+/* اعتبارسنجی مشترک: وجود و یکسانی تأیید گذرواژه */
+function checkConfirm(){
+  const need = !$("#fPass2Wrap").classList.contains("hidden");
+  if(!need) return true;
+  const a = $("#authPass").value, b = $("#authPass2").value;
+  if(a.length < 6){ authErr("گذرواژه باید دست‌کم ۶ نویسه باشد."); return false; }
+  if(a !== b){ authErr("گذرواژه و «تأیید گذرواژه» یکسان نیستند."); $("#authPass2").focus(); return false; }
+  return true;
 }
 function newOtp(email){
   pendingCode = genCode();
@@ -3235,6 +3504,9 @@ function applyPermissions(){
   const sub = $("#btnSubmit");
   if(sub){ sub.disabled = false; sub.textContent = editingId ? "به‌روزرسانی دوربین" : "ثبت دوربین"; }
   ["btnImport", "btnClear", "shUpload"].forEach(id => { const el = document.getElementById(id); if(el) el.disabled = g; });
+  /* حالت مهمان: فرم بارگذاری «دوربین‌های دیگران» اصلاً دیده نمی‌شود */
+  const sf = document.querySelector("#viewBackup .shared-form");
+  if(sf) sf.classList.toggle("hidden", g);
   const qr = $("#quickRow"); if(qr) qr.classList.toggle("hidden", g);
   const gp = $("#guestPill");
   if(gp){ gp.classList.toggle("hidden", !g); if(g) $("#guestTxt").textContent = "مهمان " + fa(cameras.length) + "/" + fa(GUEST_MAX); }
@@ -3254,6 +3526,23 @@ function doAuthSubmit(){
   const code = $("#authCode").value.trim();
   const users = readJSON(USERS_KEY, {});
   const isMail = s => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+  if(authForgot){                                  // بازنشانی گذرواژه — حالت محلی/آزمایشی
+    if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید.");
+    if(!pendingCode){ newOtp(email); otpCooldown(60); return authErr("کد بازیابی ساخته شد؛ آن را وارد و گذرواژهٔ تازه را تعیین کنید."); }
+    if(code !== pendingCode) return authErr("کد بازیابی نادرست است.");
+    if(!checkConfirm()) return;
+    const key = Object.keys(users).find(k => (users[k].email || "") === email) || email.split("@")[0];
+    users[key] = users[key] || { email, at:Date.now() };
+    users[key].pass = $("#authPass").value;
+    writeJSON(USERS_KEY, users);
+    authForgot = false; pendingCode = null;
+    $("#authOtpBox").classList.add("hidden");
+    $("#authPass").value = ""; $("#authPass2").value = "";
+    setAuthMode("login");
+    toast("گذرواژه بازنشانی شد؛ اکنون وارد شوید.");
+    return;
+  }
+  if(!checkConfirm()) return;
   if(authMode === "register"){
     if(!user) return authErr("نام کاربری را وارد کنید.");
     if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید (مثلاً ali@example.com).");
@@ -3284,16 +3573,25 @@ $("#authSubmit").addEventListener("click", doAuthSubmit);
 $("#authPass").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); doAuthSubmit(); } });
 $("#authCode").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); doAuthSubmit(); } });
 $("#btnOtpMode").addEventListener("click", () => {
+  if(authForgot){ authForgot = false; setAuthMode(authMode); return; }
   authOtpOnly = !authOtpOnly;
   pendingCode = null;
   $("#authOtpBox").classList.add("hidden");
   setAuthMode(authMode);
   toast(authOtpOnly ? "حالت ورود با کد تأیید ایمیل" : "حالت ورود با گذرواژه");
 });
+$("#btnForgot").addEventListener("click", () => {
+  authForgot = !authForgot;
+  if(authForgot){ authOtpOnly = false; pendingCode = null; $("#authOtpBox").classList.add("hidden"); toast("ایمیل و کد تأیید را وارد کنید تا گذرواژهٔ تازه بسازید."); }
+  setAuthMode(authMode);
+  const f = $("#authEmail"); if(authForgot && f) f.focus({ preventScroll:true });
+});
 $("#btnGuest").addEventListener("click", () => startSession({ mode:"guest", name:"مهمان", email:"" }));
 $("#btnLogout").addEventListener("click", () => {
   try{ localStorage.removeItem(AUTH_KEY); }catch(e){}
+  if(sb && sb.auth && typeof sb.auth.signOut === "function"){ try{ sb.auth.signOut(); }catch(e){} }
   session = null; pendingCode = null;
+  chatTeardown();
   applyPermissions();
   showGate();
   toast("از حساب خارج شدید.");
@@ -3368,6 +3666,28 @@ async function doAuthSubmitSB(){
   const btn = $("#authSubmit"); const old = btn.textContent;
   btn.disabled = true; btn.textContent = "لطفاً صبر کنید…";
   try{
+    if(authForgot){                                  // بازنشانی گذرواژه — Supabase
+      if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید.");
+      if(!pendingCode){
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href });
+        if(error) return authErr(faErr(error.message));
+        pendingCode = "LINK";
+        $("#authOtpBox").classList.add("hidden");
+        otpCooldown(60);
+        authErr("لینک بازیابی به ایمیل ارسال شد. آن را باز کنید، سپس گذرواژهٔ تازه و تأییدش را وارد و دکمه را بزنید.");
+        toast("لینک بازیابی ارسال شد.");
+        return;
+      }
+      if(!checkConfirm()) return;
+      const { error } = await sb.auth.updateUser({ password: $("#authPass").value });
+      if(error) return authErr(faErr(error.message));
+      authForgot = false; pendingCode = null;
+      $("#authPass").value = ""; $("#authPass2").value = "";
+      setAuthMode("login");
+      toast("گذرواژه بازنشانی شد.");
+      return;
+    }
+    if(!checkConfirm()) return;
     if(authMode === "register"){
       if(!user) return authErr("نام کاربری را وارد کنید.");
       if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید (مثلاً ali@example.com).");
@@ -3422,7 +3742,13 @@ async function ensureProfile(id, uname){
 function wireSupabaseAuth(){
   if(!sb || !sb.auth || typeof sb.auth.onAuthStateChange !== "function") return;
   sb.auth.onAuthStateChange((event, snap) => {
-    if(event === "SIGNED_OUT"){ session = null; try{ localStorage.removeItem(AUTH_KEY); }catch(e){} applyPermissions(); showGate(); return; }
+    if(event === "SIGNED_OUT"){ session = null; try{ localStorage.removeItem(AUTH_KEY); }catch(e){} chatTeardown(); applyPermissions(); showGate(); return; }
+    if(event === "PASSWORD_RECOVERY"){          // لینک بازیابی باز شد → نمایش فرم گذرواژهٔ تازه
+      authForgot = true; authOtpOnly = false; pendingCode = "LINK";
+      hideGate(); setAuthMode("login");
+      toast("لینک بازیابی باز شد؛ گذرواژهٔ تازه را تعیین کنید.");
+      return;
+    }
     if(event === "SIGNED_IN" && snap && snap.user){
       const meta = snap.user.user_metadata || {};
       const uname = meta.username || (snap.user.email || "").split("@")[0] || "کاربر";
@@ -3452,7 +3778,7 @@ function renderAccount(){
   const qb = $("#guestQuotaBar"); if(qb) qb.style.width = Math.min(100, Math.round(cameras.length / GUEST_MAX * 100)) + "%";
   const gn = $("#acctGuestNote");
   if(gn) gn.textContent = hasSupabaseConfig()
-    ? "با ایمیل وارد شوید تا گفتگو با همسایه‌ها و ادغام فایل‌های مشترک فعال شود."
+    ? "با ایمیل وارد شوید تا گفتگو با کاربران و ادغام فایل‌های مشترک فعال شود."
     : "Supabase تنظیم نشده؛ ورود و ثبت به‌صورت محلی (mock) انجام می‌شود و گفتگو در دسترس نیست.";
   if(signed){
     const name = session.name || session.username || "کاربر";
@@ -3555,7 +3881,7 @@ function renderChatMsgs(){
   if(!chatMsgs.length){ box.innerHTML = `<div class="chat-empty">هنوز پیامی نیست؛ اولین پیام را بنویسید.</div>`; return; }
   box.innerHTML = chatMsgs.map(m => {
     const mine = m.sender_id === (session && session.sbId);
-    const who = (m.profiles && (m.profiles.display_name || m.profiles.username)) || (mine ? "من" : "همسایه");
+    const who = (m.profiles && (m.profiles.display_name || m.profiles.username)) || (mine ? "من" : "کاربر");
     const t = m.created_at ? new Date(m.created_at).toLocaleTimeString("fa-IR", { hour:"2-digit", minute:"2-digit" }) : "";
     return `<div class="chat-msg${mine ? " mine" : ""}">
       <span class="cm-who">${esc(who)}</span>${mentionHTML(m.body)}
@@ -3579,7 +3905,7 @@ async function chatCreateGroup(){
   if(!chatReady()){ toast("ساخت گروه به Supabase نیاز دارد."); return; }
   const name = (window.prompt("نام گروه را وارد کنید:") || "").trim();
   if(!name) return;
-  const membersRaw = (window.prompt("نام‌های کاربری همسایه‌ها را با کاما جدا کنید (اختیاری):", "") || "").trim();
+  const membersRaw = (window.prompt("نام‌های کاربری کاربران را با کاما جدا کنید (اختیاری):", "") || "").trim();
   const { data:room, error } = await sb.from("rooms").insert({ type:"group", name, created_by:session.sbId }).select().single();
   if(error){ toast(faErr(error.message)); return; }
   await sb.from("room_members").insert({ room_id:room.id, user_id:session.sbId, role:"admin" });
@@ -3588,13 +3914,13 @@ async function chatCreateGroup(){
     const { data:pf } = await sb.from("profiles").select("id").eq("username", n).maybeSingle();
     if(pf) await sb.from("room_members").insert({ room_id:room.id, user_id:pf.id, role:"member" });
   }
-  chatKind = "group"; const k = $("#chatKind"); if(k) k.value = "group";
+  chatKind = "group"; const kg = ddGet("chatKind"); if(kg) kg.value = "group";
   await chatLoadRooms(); await chatOpen(room.id);
   toast("گروه ساخته شد.");
 }
 async function chatStartDm(){
   if(!chatReady()){ toast("پیام مستقیم به Supabase نیاز دارد."); return; }
-  const who = (window.prompt("نام کاربری همسایه را وارد کنید:", "") || "").trim();
+  const who = (window.prompt("نام کاربری کاربر مورد نظر را وارد کنید:", "") || "").trim();
   if(!who) return;
   const { data:pf, error } = await sb.from("profiles").select("id, username").eq("username", who).maybeSingle();
   if(error || !pf){ toast("کاربری با این نام پیدا نشد."); return; }
@@ -3612,7 +3938,7 @@ async function chatStartDm(){
     { room_id:room.id, user_id:session.sbId, role:"admin" },
     { room_id:room.id, user_id:pf.id, role:"member" }
   ]);
-  chatKind = "dm"; const k = $("#chatKind"); if(k) k.value = "dm";
+  chatKind = "dm"; const kd = ddGet("chatKind"); if(kd) kd.value = "dm";
   await chatLoadRooms(); await chatOpen(room.id);
   toast("گفتگوی مستقیم ساخته شد.");
 }
@@ -3626,7 +3952,16 @@ function chatSubscribe(){
         .on("postgres_changes", { event:"INSERT", schema:"public", table:"messages" }, p => {
           const r = p && p.new ? p.new.room_id : null;
           if(r && r === chatSel) chatLoadMsgs();
-          else if(r && chatSel !== r){ chatUnread[r] = (chatUnread[r] || 0) + 1; renderChatRooms(); }
+          else if(r && chatSel !== r){
+            chatUnread[r] = (chatUnread[r] || 0) + 1;
+            renderChatRooms();
+            const sender = (p.new && p.new.sender_id) || "";
+            if(sender !== (session && session.sbId)){
+              const txt = String((p.new && p.new.body) || "").slice(0, 90);
+              pushNotif({ title:"پیام تازه در گفتگو", body:txt, roomId:r, cam:(txt.match(/CAM-\d{1,4}/i) || [null])[0] });
+              notifySystem("پیام تازه در دیدبان", txt);
+            }
+          }
           else chatLoadRooms();
         })
         .subscribe(st => { if(st === "CHANNEL_ERROR" || st === "TIMED_OUT") chatPolling(); });
@@ -3636,6 +3971,14 @@ function chatSubscribe(){
 function chatPolling(){
   if(chatPoll) return;
   chatPoll = setInterval(() => { if(!chatReady()){ clearInterval(chatPoll); chatPoll = null; return; } chatLoadMsgs(); }, 6000);
+}
+/* پاک‌سازی کامل اشتراک/پایش هنگام خروج از حساب */
+function chatTeardown(){
+  if(chatSub && typeof chatSub.unsubscribe === "function"){ try{ chatSub.unsubscribe(); }catch(e){} }
+  if(sb && chatSub && typeof sb.removeChannel === "function"){ try{ sb.removeChannel(chatSub); }catch(e){} }
+  chatSub = null;
+  if(chatPoll){ clearInterval(chatPoll); chatPoll = null; }
+  chatSel = null; chatRooms = []; chatMsgs = []; chatUnread = {};
 }
 $("#chatRooms").addEventListener("click", e => {
   const b = e.target.closest("[data-room]");
@@ -3654,7 +3997,161 @@ $("#btnSendMsg").addEventListener("click", chatSend);
 $("#chatText").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); chatSend(); } });
 $("#btnNewGroup").addEventListener("click", chatCreateGroup);
 $("#btnNewDm").addEventListener("click", chatStartDm);
-$("#chatKind").addEventListener("change", e => { chatKind = e.target.value; chatSel = null; chatLoadRooms(); });
+ddInit($("#chatKind"), v => { chatKind = v || "group"; chatSel = null; chatLoadRooms(); });
+/* ── اعلان‌های یکپارچه + نسخه + سرویس‌ورکر ─────────── */
+const NOTIF_KEY = "didban_notif_v1";
+const APP_VERSION = 9;
+let notifs = [];
+function loadNotifs(){ try{ const v = JSON.parse(localStorage.getItem(NOTIF_KEY)); notifs = Array.isArray(v) ? v : []; }catch(e){ notifs = []; } }
+function saveNotifs(){ try{ localStorage.setItem(NOTIF_KEY, JSON.stringify(notifs.slice(0, 40))); }catch(e){} }
+const unreadCount = () => notifs.filter(n => !n.read).length;
+function pushNotif(n){
+  notifs.unshift(Object.assign({ id:uid(), at:Date.now(), read:false }, n));
+  notifs = notifs.slice(0, 40);
+  saveNotifs(); renderNotifs();
+}
+function renderNotifs(){
+  const u = unreadCount();
+  const bc = $("#bellCount");
+  if(bc){ bc.textContent = fa(u); bc.classList.toggle("hidden", u === 0); }
+  const td = $("#tabDot");
+  if(td) td.classList.toggle("hidden", u === 0);          // نقطهٔ نارنجی روی تب «حساب»
+  const box = $("#notifList");
+  if(!box) return;
+  if(!notifs.length){ box.innerHTML = `<div class="chat-empty">اعلانی وجود ندارد.</div>`; return; }
+  box.innerHTML = notifs.map(n => `<div class="notif-item${n.read ? "" : " unread"}" data-nid="${esc(n.id)}">
+    <b>${esc(n.title)}</b>
+    ${n.body ? `<span>${esc(n.body)}</span>` : ""}
+    <i class="mono">${esc(fmtDate(n.at))}</i>
+    <div class="nf-acts">
+      ${n.roomId ? `<button class="act primary" type="button" data-ngoto="${esc(n.roomId)}">رفتن به گفتگو</button>` : ""}
+      ${n.app ? `<button class="act" type="button" data-nrefresh="1">رفرش صفحه</button>` : ""}
+      ${n.cam ? `<button class="act" type="button" data-ncam="${esc(n.cam)}">نمایش دوربین</button>` : ""}
+    </div>
+  </div>`).join("");
+}
+function markAllRead(){ notifs.forEach(n => { n.read = true; }); saveNotifs(); renderNotifs(); }
+$("#btnBell").addEventListener("click", () => {
+  switchView("account");
+  const p = $("#acctNotif");
+  if(p){
+    p.classList.toggle("hidden");
+    if(!p.classList.contains("hidden") && p.scrollIntoView) p.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+});
+$("#btnNotifAll").addEventListener("click", markAllRead);
+$("#notifList").addEventListener("click", e => {
+  const go = e.target.closest("[data-ngoto]");
+  if(go){
+    const rid = go.getAttribute("data-ngoto");
+    const p = $("#acctNotif"); if(p) p.classList.add("hidden");
+    const tab = document.querySelector('[data-acct="chat"]'); if(tab) tab.click();
+    setTimeout(() => chatOpen(rid), 80);
+    markAllRead();
+    return;
+  }
+  if(e.target.closest("[data-nrefresh]")){ markAllRead(); doRefresh(); return; }
+  const cm = e.target.closest("[data-ncam]");
+  if(cm){
+    const code = String(cm.getAttribute("data-ncam")).toUpperCase();
+    const c = cameras.find(x => String(x.code || "").toUpperCase() === code);
+    switchView("map");
+    if(c){ map.setView([c.lat, c.lng], safeZ(18)); setTimeout(() => { const mk = markers.get(c.id); if(mk) mk.openPopup(); }, 320); }
+    else toast(code + " در فهرست شما نیست.");
+    markAllRead();
+    return;
+  }
+  const it = e.target.closest("[data-nid]");
+  if(it){
+    const n = notifs.find(x => x.id === it.getAttribute("data-nid"));
+    if(n && !n.read){ n.read = true; saveNotifs(); renderNotifs(); }
+  }
+});
+/* مجوز اعلان مرورگر — فقط از دکمهٔ صریح کاربر */
+$("#btnNotifPerm").addEventListener("click", async () => {
+  const hint = $("#notifPermHint");
+  if(!("Notification" in window)){ if(hint) hint.textContent = "این مرورگر از اعلان پشتیبانی نمی‌کند."; return; }
+  try{
+    const p = await Notification.requestPermission();
+    if(p === "granted"){ if(hint) hint.textContent = "مجوز اعلان داده شد؛ پیام‌های تازه اعلان می‌شوند."; toast("اعلان مرورگر فعال شد."); }
+    else if(p === "denied"){ if(hint) hint.textContent = "مجوز اعلان رد شد؛ از تنظیمات مرورگر قابل فعال‌سازی است."; }
+    else { if(hint) hint.textContent = "درخواست مجوز بسته شد؛ دوباره تلاش کنید."; }
+  }catch(e){ if(hint) hint.textContent = "درخواست مجوز ممکن نشد."; }
+});
+function notifySystem(title, body){
+  try{ if("Notification" in window && Notification.permission === "granted") new Notification(title, { body, tag:"didban" }); }catch(e){}
+}
+/* تغییر گذرواژه (Supabase یا حالت محلی) */
+wireEye("eyeCur", "pwCurrent"); wireEye("eyeNew", "pwNew"); wireEye("eyeNew2", "pwNew2");
+$("#btnChangePw").addEventListener("click", async () => {
+  const cur = $("#pwCurrent").value, a = $("#pwNew").value, b = $("#pwNew2").value;
+  if(a.length < 6){ toast("گذرواژهٔ تازه باید دست‌کم ۶ نویسه باشد."); return; }
+  if(a !== b){ toast("گذرواژهٔ تازه و «تأیید گذرواژه» یکسان نیستند."); return; }
+  const btn = $("#btnChangePw"), old = btn.textContent;
+  btn.disabled = true; btn.textContent = "در حال تغییر…";
+  try{
+    if(sb && session && session.sbId){
+      const { error } = await sb.auth.updateUser({ password: a });
+      if(error){ toast(faErr(error.message)); return; }
+      toast("گذرواژه تغییر کرد.");
+    } else {
+      const users = readJSON(USERS_KEY, {});
+      const key = session && (session.username || session.name);
+      if(!key || !users[key]){ toast("برای تغییر گذرواژه در حالت محلی، ابتدا وارد حساب شوید."); return; }
+      if(users[key].pass && users[key].pass !== cur){ toast("گذرواژهٔ فعلی نادرست است."); return; }
+      users[key].pass = a; writeJSON(USERS_KEY, users);
+      toast("گذرواژه در همین مرورگر تغییر کرد.");
+    }
+    $("#pwCurrent").value = ""; $("#pwNew").value = ""; $("#pwNew2").value = "";
+  } finally { btn.disabled = false; btn.textContent = old; }
+});
+/* بررسی نسخه از version.json (در صورت نیاز، جایگزین با جدول app_releases در Supabase) */
+async function checkVersion(){
+  try{
+    const r = await fetch("version.json", { cache:"no-store" });
+    if(!r.ok) return;
+    const v = await r.json();
+    if(!v || typeof v.version !== "number") return;
+    if(v.version > APP_VERSION){
+      pushNotif({ title:"نسخهٔ تازهٔ دیدبان " + (v.appVersion || String(v.version)),
+                  body: v.changelog || "نسخهٔ جدید آماده است.", app:true });
+      notifySystem("نسخهٔ تازهٔ دیدبان", v.changelog || "نسخهٔ جدید آماده است.");
+      if(v.forceReload) setTimeout(() => location.reload(), 1200);
+    }
+  }catch(e){ /* نبود فایل یا حالت آفلاین → بی‌صدا */ }
+}
+/* سرویس‌ورکر: پوستهٔ برنامه + به‌روزرسانی SKIP_WAITING + Web Push */
+let waitingReg = null;
+/* جریان به‌روزرسانی: اگر SW در حال انتظار است، ابتدا SKIP_WAITING و سپس رفرش */
+function doRefresh(){
+  if(waitingReg){
+    try{ waitingReg.postMessage({ type:"SKIP_WAITING" }); }catch(e){ setTimeout(() => location.reload(), 500); }
+    return;
+  }
+  location.reload();
+}
+function setupSW(){
+  if(!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
+  navigator.serviceWorker.register("sw.js").then(reg => {
+    if(reg.waiting && navigator.serviceWorker.controller) waitingReg = reg.waiting;
+    reg.addEventListener("updatefound", () => {
+      const nw = reg.installing;
+      if(!nw) return;
+      nw.addEventListener("statechange", () => {
+        if(nw.state === "installed" && navigator.serviceWorker.controller){
+          waitingReg = reg.waiting || nw;
+          pushNotif({ title:"نسخهٔ تازه آماده است", body:"برای به‌روزرسانی «رفرش صفحه» را بزنید.", app:true });
+        }
+      });
+    });
+  }).catch(() => {});
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if(refreshing) return;
+    refreshing = true;
+    location.reload();
+  });
+}
 /* ── راه‌اندازی ────────────────────────────────────── */
 buildFilterChips();
 cameras = load();
@@ -3669,6 +4166,10 @@ cleanupOldSW();
 initSupabase();
 sbNoticeOnce();
 wireSupabaseAuth();
+loadNotifs();
+renderNotifs();
+checkVersion();
+setupSW();
 applyTheme(theme, false);
 applySession();
 renderAccount();

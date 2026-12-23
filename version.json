@@ -1,0 +1,10 @@
+{
+  "version": 9,
+  "appVersion": "0.9",
+  "title": "دیدبان ۰٫۹ — دروازهٔ ورود، گفتگوی کاربران و نقشهٔ ماهواره‌ای تازه",
+  "changelog": "ورود/ثبت‌نام با ایمیل و کد تأیید (Supabase)، حالت مهمان با سهمیهٔ ۴ دوربین، تب «حساب» با ویرایش اطلاعات و زنگ اعلان، گفتگوی گروهی و مستقیم با اشاره به کدهای دوربین، لایهٔ ماهواره‌ای گوگل با پشتیبان Esri، دفترچهٔ راهنمای انواع دوربین و منوی‌های کشویی عمودی.",
+  "forceReload": false,
+  "minVersion": 1,
+  "downloadUrl": "./index.html",
+  "notes": "برای اعلام نسخهٔ تازه، version را بالاتر ببرید. در صورت نیاز می‌توان به‌جای این فایل، جدول app_releases در Supabase را با ستون‌های (version int, app_version text, title text, changelog text, force_reload boolean, created_at timestamptz) خواند."
+}
