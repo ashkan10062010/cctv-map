@@ -635,6 +635,60 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .preview-bar .pb-bar i{display:block;height:100%;width:100%;background:var(--orange);transform-origin:right center;
   animation:pbRun 7s linear both}
 @keyframes pbRun{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+/* ═══════ v0.۸ — تب پنجم، ردیف OTP، حساب، گفتگو ═══════ */
+.tabbar{grid-template-columns:repeat(5,1fr)}
+.tab{font-size:10.5px;gap:2px}
+.otp-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;margin-bottom:4px}
+.otp-row .auth-field{margin-bottom:0}
+.otp-send{display:flex;flex-direction:column;gap:3px}
+.otp-send .micro{display:block}
+.otp-send .btn-ghost{min-height:46px;padding:9px 8px;font-size:12.5px;white-space:normal;line-height:1.45;text-align:center}
+.otp-send .btn-ghost.busy{opacity:.55;pointer-events:none}
+.otp-send .btn-ghost.cool{background:var(--elev);color:var(--ink2);border-color:var(--line)}
+/* ─── نمای حساب ─── */
+.acct-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--paper);border:1.5px solid var(--line);
+  border-radius:10px;padding:4px;margin-bottom:12px}
+.profile-card{background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:13px 14px;
+  box-shadow:4px 4px 0 var(--shadow);margin-bottom:12px}
+.profile-card .pc-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.profile-card .pc-av{width:44px;height:44px;border-radius:50%;background:var(--inv-bg);color:var(--inv-fg);
+  display:grid;place-items:center;font-size:17px;font-weight:800;flex:0 0 auto}
+.profile-card h3{margin:0;font-size:16px;font-weight:800;color:var(--ink)}
+.profile-card .pc-sub{font-size:11.5px;font-weight:700;color:var(--ink2);direction:ltr;text-align:start}
+.quota{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px dashed var(--line);
+  border-radius:9px;padding:10px 11px;margin-bottom:12px;font-size:12.5px;font-weight:700;color:var(--ink)}
+.quota b{font-size:16px;color:var(--orange)}
+.quota .qbar{flex:1;height:8px;border-radius:5px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.quota .qbar i{display:block;height:100%;background:var(--orange);width:0;transition:width .4s cubic-bezier(.22,1,.36,1)}
+/* ─── گفتگوی همسایگان ─── */
+.chat-bar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.chat-bar select{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;
+  font-size:13px;font-weight:700;color:var(--ink);min-height:40px;outline:none;margin-inline-start:auto}
+.chat-split{display:grid;grid-template-columns:1fr;gap:10px}
+.chat-list{display:flex;flex-direction:column;gap:7px;max-height:230px;overflow-y:auto}
+.chat-item{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);
+  border-radius:9px;padding:9px 10px;font-size:13px;font-weight:700;text-align:start;min-height:46px;color:var(--ink)}
+.chat-item.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chat-item .ci-sub{font-size:10.5px;font-weight:700;opacity:.8;display:block}
+.chat-item .unread{margin-inline-start:auto;background:var(--orange);color:#fff;font-size:10px;font-weight:800;
+  border-radius:9px;min-width:19px;height:19px;display:grid;place-items:center;padding:0 5px}
+.chat-pane{background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:10px;
+  display:flex;flex-direction:column;gap:8px;min-height:210px;max-height:340px}
+.chat-scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px}
+.chat-msg{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:13px;
+  font-weight:600;line-height:1.9;max-width:92%;color:var(--ink)}
+.chat-msg.mine{background:var(--info-bg);border-color:var(--cyan);margin-inline-start:auto}
+.chat-msg .cm-who{display:block;font-size:10px;font-weight:800;color:var(--ink2);margin-bottom:2px}
+.chat-msg .cm-time{display:block;font-size:9.5px;color:var(--ink2);margin-top:3px}
+.cam-mention{background:var(--ink);color:var(--paper);border-radius:5px;padding:1px 6px;font-size:12px;
+  font-weight:800;direction:ltr;display:inline-block;border:1px solid var(--ink);cursor:pointer}
+.cam-mention:active{background:var(--orange);border-color:var(--orange);color:#fff}
+.chat-input{display:flex;gap:7px;align-items:center;border-top:1px dashed var(--line);padding-top:8px}
+.chat-input input{flex:1;min-width:0;background:var(--elev);border:1.5px solid var(--line);border-radius:8px;
+  padding:10px 11px;font-size:15px;font-weight:600;outline:none;color:var(--ink)}
+.chat-input input:focus{border-color:var(--orange)}
+.chat-empty{font-size:12.5px;font-weight:700;color:var(--ink2);text-align:center;padding:22px 8px;line-height:1.9}
+@media (min-width:900px){ .chat-split{grid-template-columns:230px 1fr} .chat-list{max-height:430px} .chat-pane{max-height:430px} }
 </style>
 <script>
 /* انتخاب پویه (تم) پیش از اولین رندر — بدون چشمک زدن صفحه */
@@ -659,7 +713,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
       </svg>
       <div>
         <h1 id="authTitle">دیدبان</h1>
-        <span class="sub">ثبت موقعیت دوربین‌های محله · نسخهٔ ۰٫۷</span>
+        <span class="sub">ثبت موقعیت دوربین‌های محله · نسخهٔ ۰٫۸</span>
       </div>
     </div>
     <div class="auth-tabs" role="tablist" aria-label="حالت ورود">
@@ -676,8 +730,14 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
       <input id="authEmail" type="email" autocomplete="email" placeholder="ali@example.com" dir="ltr"></label>
     <label class="auth-field hidden" id="fPassWrap"><span class="micro">گذرواژه</span>
       <input id="authPass" type="password" autocomplete="current-password" placeholder="حداقل ۶ نویسه" dir="ltr"></label>
-    <label class="auth-field hidden" id="fCodeWrap"><span class="micro">کد تأیید ایمیل (۶ رقمی)</span>
-      <input id="authCode" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" dir="ltr" maxlength="6"></label>
+    <div class="otp-row hidden" id="fCodeWrap">
+      <label class="auth-field"><span class="micro">کد تأیید ایمیل (۶ رقمی)</span>
+        <input id="authCode" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" dir="ltr" maxlength="6" autocomplete="one-time-code"></label>
+      <div class="otp-send">
+        <span class="micro">دریافت کد</span>
+        <button type="button" class="btn-ghost" id="btnSendOtp">دریافت کد تأیید</button>
+      </div>
+    </div>
     <div class="auth-err" id="authErr"></div>
     <div class="auth-row">
       <button type="button" class="btn-primary" id="authSubmit">ورود</button>
@@ -700,7 +760,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
       </svg>
       <div>
         <h1>دیدبان</h1>
-        <span class="sub">ثبت موقعیت دوربین‌های محله · نسخهٔ ۰٫۷</span>
+        <span class="sub">ثبت موقعیت دوربین‌های محله · نسخهٔ ۰٫۸</span>
       </div>
     </div>
     <div class="bar-right">
@@ -997,7 +1057,8 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           <div class="healthbar" aria-hidden="true"><i id="healthBar"></i></div>
           <div class="kv" style="margin-top:6px"><span>آخرین خروجی (JSON / CSV)</span><b id="statExport">هرگز</b></div>
           <div class="kv"><span>ذخیره‌سازی خودکار</span><b style="color:var(--cyan)">فعال</b></div>
-          <div class="kv"><span>نسخهٔ برنامه</span><b>۰٫۷</b></div>
+          <div class="kv"><span>نسخهٔ برنامه</span><b>۰٫۸</b></div>
+          <div class="kv"><span>اتصال Supabase</span><b id="statSb">—</b></div>
           <div class="kv"><span>نام برنامه</span><b>دیدبان</b></div>
           <div class="kv"><span>حالت نمایش</span>
             <b style="display:flex;gap:8px;align-items:center;justify-content:flex-end">
@@ -1227,6 +1288,85 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
         </div>
       </div>
     </section>
+    <!-- ══ نمای حساب ══ -->
+    <section class="view" id="viewAccount">
+      <div class="scroller">
+        <div class="view-head">
+          <div>
+            <span class="micro">۰۵ — حساب و گفتگو</span>
+            <h2>حساب</h2>
+          </div>
+          <span class="cnt mono" id="acctState">—</span>
+        </div>
+
+        <!-- حالت مهمان -->
+        <div class="panel" id="acctGuest">
+          <div class="panel-h"><span class="num mono">A</span><h3>حالت مهمان</h3></div>
+          <div class="quota">
+            <span>سهمیهٔ ثبت دوربین</span>
+            <b id="guestQuota">۰ / ۴</b>
+            <span class="qbar"><i id="guestQuotaBar"></i></span>
+          </div>
+          <p class="note" style="margin-top:0">در حالت مهمان فقط مشاهدهٔ نقشه و فهرست، ثبت حداکثر ۴ دوربین ساده و <b>خروجی پشتیبان</b> ممکن است. برای گفتگو با همسایه‌ها، ادغام فایل‌های مشترک و حذف/ویرایش، وارد حساب شوید.</p>
+          <button class="btn-primary" id="btnOpenAuth" style="width:100%">ورود / ساخت حساب با ایمیل</button>
+          <div class="shared-limits" id="acctGuestNote">ورود با ایمیل و کد تأیید از طریق Supabase انجام می‌شود؛ تا زمان تنظیم کلیدها، جریان محلی (mock) فعال می‌ماند.</div>
+        </div>
+
+        <!-- حالت واردشده -->
+        <div id="acctUser" class="hidden">
+          <div class="profile-card">
+            <div class="pc-top">
+              <span class="pc-av" id="pcAvatar">—</span>
+              <div style="min-width:0;flex:1">
+                <h3 id="pcName">—</h3>
+                <span class="pc-sub" id="pcEmail">—</span>
+              </div>
+              <button class="btn-ghost small" id="btnLogout2">خروج</button>
+            </div>
+            <div class="kv"><span>تعداد دوربین‌های من</span><b class="mono" id="pcCount">۰</b></div>
+            <div class="kv"><span>وضعیت اتصال</span><b id="pcConn">—</b></div>
+            <div class="kv"><span>شناسهٔ کاربری</span><b class="mono" id="pcId" style="direction:ltr">—</b></div>
+          </div>
+
+          <div class="acct-tabs" role="tablist" aria-label="بخش‌های حساب">
+            <button type="button" class="auth-tab on" data-acct="profile" role="tab" aria-selected="true">پروفایل</button>
+            <button type="button" class="auth-tab" data-acct="chat" role="tab" aria-selected="false">گفتگوها (چت)</button>
+          </div>
+
+          <div class="panel" id="acctProfile">
+            <div class="panel-h"><span class="num mono">A</span><h3>پروفایل</h3></div>
+            <label class="auth-field"><span class="micro">نام کاربری (یکتا)</span>
+              <input id="pfUsername" dir="ltr" placeholder="ali_kashan" maxlength="32" autocomplete="username"></label>
+            <label class="auth-field"><span class="micro">نام نمایشی</span>
+              <input id="pfDisplay" placeholder="علی — بافت قدیم" maxlength="48"></label>
+            <button class="btn-cyan" id="btnSaveProfile" type="button">ذخیرهٔ پروفایل</button>
+            <div class="shared-limits">نام کاربری فقط یک‌بار و پس از نخستین ورود قابل تنظیم است؛ با همین نام، همسایه‌ها شما را در گفتگو پیدا می‌کنند.</div>
+          </div>
+
+          <div class="panel hidden" id="acctChat">
+            <div class="panel-h"><span class="num mono">B</span><h3>گفتگوها (چت)</h3></div>
+            <div class="chat-bar">
+              <button class="btn-ghost small" id="btnNewGroup" type="button">+ گروه جدید</button>
+              <button class="btn-ghost small" id="btnNewDm" type="button">+ پیام مستقیم</button>
+              <select id="chatKind" aria-label="نوع گفتگو">
+                <option value="group">گروه‌ها</option>
+                <option value="dm">پیام‌های مستقیم</option>
+              </select>
+            </div>
+            <div class="chat-split">
+              <div class="chat-list" id="chatRooms" role="list"></div>
+              <div class="chat-pane">
+                <div class="chat-scroll" id="chatMsgs"><div class="chat-empty">یک گفتگو را انتخاب کنید.</div></div>
+                <div class="chat-input">
+                  <input id="chatText" placeholder="پیام بنویسید… (مثلاً دوربین CAM-05)" maxlength="500" autocomplete="off">
+                  <button class="btn-cyan" id="btnSendMsg" type="button">ارسال</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
   <!-- ══ تب‌ها ══ -->
   <nav class="tabbar" role="tablist">
@@ -1248,6 +1388,10 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
       <span class="tab-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5A2.5 2.5 0 0 1 20 22z"/></svg></span>
       راهنما
     </button>
+    <button class="tab" data-view="account" role="tab" aria-selected="false">
+      <span class="tab-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span>
+      حساب
+    </button>
   </nav>
 </div>
 <!-- مودال تأیید (RTL، قابل‌دسترس) -->
@@ -1267,9 +1411,95 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
 "use strict";
+/* ════════════════════════════════════════════════════════════════
+   Supabase (v2 از CDN) — پیکربندی
+   کلیدها را جایگزین کنید؛ تا زمانی که «YOUR_» دارند، برنامه بدون
+   خطا با جریان محلی (mock) کار می‌کند و اعلان فارسی نشان می‌دهد.
+   ────────────────────────────────────────────────────────────────
+   SQL آمادهٔ اجرا در Supabase SQL Editor (یک کپی-پیست):
+   ────────────────────────────────────────────────────────────────
+   create table if not exists public.profiles (
+     id uuid primary key references auth.users on delete cascade,
+     username text unique not null,
+     display_name text,
+     created_at timestamptz default now()
+   );
+   create table if not exists public.rooms (
+     id uuid primary key default gen_random_uuid(),
+     type text not null check (type in ('group','dm')),
+     name text,
+     created_by uuid references auth.users on delete set null,
+     created_at timestamptz default now()
+   );
+   create table if not exists public.room_members (
+     room_id uuid references public.rooms on delete cascade,
+     user_id uuid references auth.users on delete cascade,
+     role text default 'member',
+     joined_at timestamptz default now(),
+     primary key (room_id, user_id)
+   );
+   create table if not exists public.messages (
+     id uuid primary key default gen_random_uuid(),
+     room_id uuid references public.rooms on delete cascade,
+     sender_id uuid references auth.users on delete cascade,
+     body text not null,
+     cam_ref text,
+     created_at timestamptz default now()
+   );
+   create index if not exists messages_room_created_idx on public.messages (room_id, created_at);
+   create index if not exists room_members_user_idx on public.room_members (user_id);
+
+   alter table public.profiles      enable row level security;
+   alter table public.rooms         enable row level security;
+   alter table public.room_members  enable row level security;
+   alter table public.messages      enable row level security;
+
+   create policy "profiles_read"   on public.profiles      for select using (true);
+   create policy "profiles_insert" on public.profiles      for insert with check (auth.uid() = id);
+   create policy "profiles_update" on public.profiles      for update using (auth.uid() = id);
+
+   create policy "rooms_read"   on public.rooms for select using (true);
+   create policy "rooms_insert" on public.rooms for insert with check (auth.uid() = created_by);
+   create policy "rooms_update" on public.rooms for update using (auth.uid() = created_by);
+
+   create policy "members_read"   on public.room_members for select using (true);
+   create policy "members_write"  on public.room_members for insert with check (auth.uid() = user_id);
+   create policy "members_leave"  on public.room_members for delete using (auth.uid() = user_id);
+
+   create policy "messages_read"   on public.messages for select using (true);
+   create policy "messages_insert" on public.messages for insert with check (auth.uid() = sender_id);
+   create policy "messages_delete" on public.messages for delete using (auth.uid() = sender_id);
+
+   -- فعال‌سازی Realtime برای پیام‌ها
+   alter publication supabase_realtime add table public.messages;
+   ════════════════════════════════════════════════════════════════ */
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+let sb = null;
+function hasSupabaseConfig(){
+  return !!(window.supabase && typeof window.supabase.createClient === "function" &&
+    typeof SUPABASE_URL === "string" && typeof SUPABASE_ANON_KEY === "string" &&
+    /^https?:\/\//.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 30 &&
+    SUPABASE_URL.indexOf("YOUR_") === -1 && SUPABASE_ANON_KEY.indexOf("YOUR_") === -1);
+}
+function initSupabase(){
+  if(!hasSupabaseConfig()) return null;
+  try{
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY,
+      { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
+  }catch(e){ sb = null; }
+  return sb;
+}
+function sbNoticeOnce(){
+  if(!hasSupabaseConfig()){
+    notice("sb", "<b>اتصال Supabase هنوز تنظیم نشده است.</b> کلیدهای SUPABASE_URL و SUPABASE_ANON_KEY را در ابتدای اسکریپت جایگزین کنید تا ورود ایمیلی، پروفایل و گفتگو فعال شود؛ تا آن‌زمان همه‌چیز به‌صورت محلی (mock) کار می‌کند.", "warn", false);
+    toast("Supabase تنظیم نشده — حالت محلی (mock) فعال است.");
+  }
+}
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const FA = "۰۱۲۳۴۵۶۷۸۹";
@@ -2462,7 +2692,7 @@ const stamp = () => new Date().toISOString().slice(0,10);
 $("#btnExportJson").addEventListener("click", () => {
   if(!cameras.length){ toast("داده‌ای برای خروجی گرفتن وجود ندارد."); return; }
   download(`cctv-backup-${stamp()}.json`, "application/json;charset=utf-8",
-    JSON.stringify({ app:"دیدبان", version:7, appVersion:"0.7", home:{ city:HOME_NAME, lat:HOME.lat, lng:HOME.lng }, exported:new Date().toISOString(), cameras }, null, 2));
+    JSON.stringify({ app:"دیدبان", version:8, appVersion:"0.8", home:{ city:HOME_NAME, lat:HOME.lat, lng:HOME.lng }, exported:new Date().toISOString(), cameras }, null, 2));
   try{ localStorage.setItem("cctv_last_export_v1", String(Date.now())); }catch(e){}
   toast("فایل JSON ذخیره شد.");
 });
@@ -2725,6 +2955,8 @@ function renderStats(){
   let lastExp = 0;
   try{ lastExp = +localStorage.getItem("cctv_last_export_v1") || 0; }catch(e){}
   $("#statExport").textContent = lastExp ? fmtDate(lastExp) : "هرگز";
+  const sbEl = $("#statSb");
+  if(sbEl) sbEl.textContent = hasSupabaseConfig() ? (sb ? "متصل" : "پیکربندی‌شده") : "تنظیم نشده (محلی)";
   if(typeof applyPermissions === "function") applyPermissions();   // به‌روزرسانی نشان مهمان و مجوزها
 }
 /* ── نماها ─────────────────────────────────────────── */
@@ -2738,6 +2970,7 @@ function switchView(name){
   if(name === "map") setTimeout(() => map.invalidateSize({animate:false}), 60);
   if(name === "list") renderList();
   if(name === "backup") renderStats();
+  if(name === "account") renderAccount();
   moveIndicator();                 // هم‌زمانی نشانگر با تب فعال
   window.scrollTo(0,0);
 }
@@ -3013,6 +3246,7 @@ function guestBlock(what){
   toast("در حالت مهمان فقط «" + what + "» ممکن است؛ سقف " + fa(GUEST_MAX) + " دوربین و خروجی پشتیبان فعال است.");
 }
 function doAuthSubmit(){
+  if(hasSupabaseConfig() && sb){ return doAuthSubmitSB(); }   // با کلید واقعی → Supabase Auth
   authErr("");
   const user = $("#authUser").value.trim();
   const email = $("#authEmail").value.trim();
@@ -3064,12 +3298,363 @@ $("#btnLogout").addEventListener("click", () => {
   showGate();
   toast("از حساب خارج شدید.");
 });
+/* ── کد تأیید ایمیل: ارسال + زمان انتظار ۶۰ ثانیه ────── */
+let otpTimer = 0, otpLeft = 0;
+function otpCooldown(sec){
+  const b = $("#btnSendOtp"); if(!b) return;
+  clearInterval(otpTimer); otpLeft = sec;
+  b.disabled = true; b.classList.add("cool");
+  b.textContent = "ارسال مجدد (" + fa(otpLeft) + "s)";
+  otpTimer = setInterval(() => {
+    otpLeft--;
+    if(otpLeft <= 0){
+      clearInterval(otpTimer); b.disabled = false; b.classList.remove("cool");
+      b.textContent = "دریافت کد تأیید";
+    } else b.textContent = "ارسال مجدد (" + fa(otpLeft) + "s)";
+  }, 1000);
+}
+function faErr(m){
+  const s = String(m || "");
+  if(/already registered|already been registered/i.test(s)) return "این ایمیل قبلاً ثبت شده است؛ وارد شوید.";
+  if(/invalid login credentials/i.test(s)) return "ایمیل یا گذرواژه نادرست است.";
+  if(/Email not confirmed/i.test(s)) return "ایمیل هنوز تأیید نشده؛ کد تأیید را وارد کنید.";
+  if(/rate limit|too many/i.test(s)) return "چند درخواست زیاد است؛ چند لحظه بعد دوباره تلاش کنید.";
+  if(/Password should be at least/i.test(s)) return "گذرواژه باید دست‌کم ۶ نویسه باشد.";
+  return s || "خطای ناشناخته.";
+}
+async function sendOtp(){
+  const b = $("#btnSendOtp");
+  const email = $("#authEmail").value.trim() || $("#authUser").value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ authErr("برای دریافت کد، ایمیل معتبر وارد کنید."); return; }
+  authErr("");
+  if(!hasSupabaseConfig() || !sb){                 // بدون بک‌اند → جریان محلی/آزمایشی
+    newOtp(email); otpCooldown(60);
+    toast("کد آزمایشی ساخته شد (Supabase تنظیم نشده است).");
+    return;
+  }
+  b.classList.add("busy"); b.textContent = "در حال ارسال…";
+  const { error } = await sb.auth.signInWithOtp({ email, options:{ shouldCreateUser: authMode === "register" } });
+  b.classList.remove("busy");
+  if(error){ authErr(faErr(error.message)); return; }
+  pendingCode = null;
+  $("#authOtpBox").classList.add("hidden");
+  otpCooldown(60);
+  toast("کد تأیید به «" + email + "» ارسال شد.");
+}
+$("#btnSendOtp").addEventListener("click", sendOtp);
+/* ── ورود/ثبت‌نام با Supabase Auth ──────────────────── */
+async function saveProfile(uid2, username, display){
+  if(!sb || !uid2) return;
+  try{
+    const { error } = await sb.from("profiles").upsert(
+      { id:uid2, username, display_name: display || username },
+      { onConflict:"id" });
+    if(error && /duplicate|unique/i.test(error.message)){
+      authErr("این نام کاربری قبلاً گرفته شده؛ نام دیگری انتخاب کنید.");
+      return false;
+    }
+    if(error) throw error;
+    if(session){ session.username = username; session.name = display || username; writeJSON(AUTH_KEY, session); }
+    return true;
+  }catch(e){ return true; }                       // خطا در پروفایل مانع ورود نمی‌شود
+}
+async function doAuthSubmitSB(){
+  authErr("");
+  const user = $("#authUser").value.trim();
+  const email = $("#authEmail").value.trim();
+  const pass = $("#authPass").value;
+  const code = $("#authCode").value.trim();
+  const isMail = s => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+  const btn = $("#authSubmit"); const old = btn.textContent;
+  btn.disabled = true; btn.textContent = "لطفاً صبر کنید…";
+  try{
+    if(authMode === "register"){
+      if(!user) return authErr("نام کاربری را وارد کنید.");
+      if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید (مثلاً ali@example.com).");
+      if(pass.length < 6) return authErr("گذرواژه باید دست‌کم ۶ نویسه باشد.");
+      const { data, error } = await sb.auth.signUp({ email, password:pass,
+        options:{ data:{ username:user, display_name:user } } });
+      if(error) return authErr(faErr(error.message));
+      if(data && data.session && data.user){
+        await saveProfile(data.user.id, user, user);
+        return startSession({ mode:"user", name:user, email, sbId:data.user.id, username:user });
+      }
+      authOtpOnly = true; setAuthMode("login");
+      authErr("ایمیل تأیید ارسال شد؛ کد ۶ رقمی را وارد کنید.");
+      $("#btnSendOtp").click();
+      return;
+    }
+    if(authOtpOnly){
+      if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید.");
+      if(!code) return authErr("کد تأیید ۶ رقمی را وارد کنید.");
+      const { data, error } = await sb.auth.verifyOtp({ email, token:code, type:"email" });
+      if(error) return authErr(faErr(error.message));
+      const id = data && data.user ? data.user.id : null;
+      const uname = (data && data.user && data.user.user_metadata && data.user.user_metadata.username) || email.split("@")[0];
+      if(id) await ensureProfile(id, uname);
+      return startSession({ mode:"user", name:uname, email, sbId:id, username:uname });
+    }
+    if(!isMail(email) && !isMail(user)) return authErr("برای ورود با Supabase، ایمیل وارد کنید.");
+    const mail = isMail(email) ? email : user;
+    if(pass.length < 6) return authErr("گذرواژه باید دست‌کم ۶ نویسه باشد.");
+    const { data, error } = await sb.auth.signInWithPassword({ email:mail, password:pass });
+    if(error) return authErr(faErr(error.message));
+    const id = data && data.user ? data.user.id : null;
+    const meta = data && data.user ? data.user.user_metadata : null;
+    const uname = (meta && meta.username) || mail.split("@")[0];
+    if(id) await ensureProfile(id, uname);
+    return startSession({ mode:"user", name:uname, email:mail, sbId:id, username:uname });
+  } finally { btn.disabled = false; btn.textContent = old; }
+}
+async function ensureProfile(id, uname){
+  if(!sb || !id) return;
+  try{
+    const { data } = await sb.from("profiles").select("username, display_name").eq("id", id).maybeSingle();
+    if(!data){
+      const { data:alt } = await sb.from("profiles").select("username").eq("username", uname).maybeSingle();
+      const finalName = alt ? uname + "-" + String(Date.now()).slice(-4) : uname;
+      await sb.from("profiles").upsert({ id, username:finalName, display_name:finalName }, { onConflict:"id" });
+      if(session){ session.username = finalName; }
+    } else if(session){ session.username = data.username; session.name = data.display_name || data.username; writeJSON(AUTH_KEY, session); }
+  }catch(e){ /* بدون پروفایل هم ورود معتبر است */ }
+}
+/* همگام‌سازی نشست با Supabase */
+function wireSupabaseAuth(){
+  if(!sb || !sb.auth || typeof sb.auth.onAuthStateChange !== "function") return;
+  sb.auth.onAuthStateChange((event, snap) => {
+    if(event === "SIGNED_OUT"){ session = null; try{ localStorage.removeItem(AUTH_KEY); }catch(e){} applyPermissions(); showGate(); return; }
+    if(event === "SIGNED_IN" && snap && snap.user){
+      const meta = snap.user.user_metadata || {};
+      const uname = meta.username || (snap.user.email || "").split("@")[0] || "کاربر";
+      session = { mode:"user", name: meta.display_name || uname, email: snap.user.email || "",
+                  sbId: snap.user.id, username: uname };
+      writeJSON(AUTH_KEY, session);
+      hideGate(); applyPermissions(); renderAccount();
+    }
+  });
+}
 function applySession(){
   session = readSession();
   setAuthMode("login");
   if(session) hideGate(); else showGate();
   applyPermissions();
 }
+/* ── نمای حساب ─────────────────────────────────────── */
+function renderAccount(){
+  const g = isGuest();
+  const signed = !!(session && session.mode === "user");
+  const eg = $("#acctGuest"), eu = $("#acctUser");
+  if(!eg || !eu) return;
+  eg.classList.toggle("hidden", signed);
+  eu.classList.toggle("hidden", !signed);
+  const st = $("#acctState"); if(st) st.textContent = signed ? "وارد شده" : (g ? "مهمان" : "—");
+  const q = $("#guestQuota"); if(q) q.textContent = fa(cameras.length) + " / " + fa(GUEST_MAX);
+  const qb = $("#guestQuotaBar"); if(qb) qb.style.width = Math.min(100, Math.round(cameras.length / GUEST_MAX * 100)) + "%";
+  const gn = $("#acctGuestNote");
+  if(gn) gn.textContent = hasSupabaseConfig()
+    ? "با ایمیل وارد شوید تا گفتگو با همسایه‌ها و ادغام فایل‌های مشترک فعال شود."
+    : "Supabase تنظیم نشده؛ ورود و ثبت به‌صورت محلی (mock) انجام می‌شود و گفتگو در دسترس نیست.";
+  if(signed){
+    const name = session.name || session.username || "کاربر";
+    const pn = $("#pcName"); if(pn) pn.textContent = name;
+    const pe = $("#pcEmail"); if(pe) pe.textContent = session.email || "—";
+    const pa = $("#pcAvatar"); if(pa) pa.textContent = String(name).trim().charAt(0) || "؟";
+    const pi = $("#pcId"); if(pi) pi.textContent = session.sbId || "محلی (بدون Supabase)";
+    const pc = $("#pcCount"); if(pc) pc.textContent = fa(cameras.length);
+    const cn = $("#pcConn"); if(cn){
+      cn.textContent = hasSupabaseConfig() ? (sb ? "متصل — Supabase" : "در حال اتصال…") : "محلی — بدون Supabase";
+      cn.style.color = hasSupabaseConfig() && sb ? "var(--cyan)" : "var(--ink2)";
+    }
+    const pu = $("#pfUsername"), pd = $("#pfDisplay");
+    if(pu && document.activeElement !== pu) pu.value = session.username || "";
+    if(pd && document.activeElement !== pd) pd.value = session.name || "";
+  }
+}
+$("#btnOpenAuth").addEventListener("click", () => { showGate(); });
+$("#btnLogout2").addEventListener("click", () => { const b = $("#btnLogout"); if(b) b.click(); });
+$$("[data-acct]").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.acct;
+  $$("[data-acct]").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-selected", on ? "true" : "false"); });
+  const p = $("#acctProfile"), c = $("#acctChat");
+  if(p) p.classList.toggle("hidden", k !== "profile");
+  if(c) c.classList.toggle("hidden", k !== "chat");
+  if(k === "chat"){ chatLoadRooms(); chatSubscribe(); }
+}));
+$("#btnSaveProfile").addEventListener("click", async () => {
+  const u = $("#pfUsername").value.trim().replace(/\s+/g, "_").toLowerCase();
+  const d = $("#pfDisplay").value.trim();
+  if(!/^[a-z0-9_]{3,32}$/.test(u)){ toast("نام کاربری: فقط حروف انگلیسی، عدد و _ (حداقل ۳ نویسه)."); return; }
+  const btn = $("#btnSaveProfile"); const old = btn.textContent; btn.disabled = true; btn.textContent = "در حال ذخیره…";
+  try{
+    if(sb && session && session.sbId){
+      const { error } = await sb.from("profiles").upsert({ id:session.sbId, username:u, display_name: d || u }, { onConflict:"id" });
+      if(error){ toast(faErr(error.message)); return; }
+    }
+    session.username = u; session.name = d || u; writeJSON(AUTH_KEY, session);
+    renderAccount(); renderStats();
+    toast("پروفایل ذخیره شد.");
+  } finally { btn.disabled = false; btn.textContent = old; }
+});
+/* ── گفتگوی همسایگان (گروه + پیام مستقیم) ───────────── */
+let chatKind = "group", chatSel = null, chatRooms = [], chatMsgs = [];
+let chatSub = null, chatPoll = null, chatUnread = {};
+const chatReady = () => !!(sb && hasSupabaseConfig() && session && session.mode === "user" && session.sbId);
+function chatEmpty(el, txt){ const e = $(el); if(e) e.innerHTML = `<div class="chat-empty">${txt}</div>`; }
+async function chatLoadRooms(){
+  const list = $("#chatRooms"); if(!list) return;
+  if(!chatReady()){ list.innerHTML = `<div class="chat-empty">برای گفتگو به اتصال Supabase و ورود به حساب نیاز است.</div>`; return; }
+  try{
+    const { data, error } = await sb.from("room_members")
+      .select("room_id, rooms(id,type,name,created_by,created_at)")
+      .eq("user_id", session.sbId);
+    if(error) throw error;
+    chatRooms = (data || []).map(m => m.rooms).filter(Boolean)
+      .filter(r => r.type === chatKind)
+      .sort((a,b) => String(b.created_at).localeCompare(String(a.created_at)));
+    if(chatSel && !chatRooms.some(r => r.id === chatSel)) chatSel = null;
+    renderChatRooms();
+  }catch(e){ list.innerHTML = `<div class="chat-empty">خطا در بارگذاری گفتگوها.</div>`; }
+}
+function renderChatRooms(){
+  const list = $("#chatRooms"); if(!list) return;
+  if(!chatRooms.length){ list.innerHTML = `<div class="chat-empty">${chatKind === "group" ? "گروهی ندارید. «+ گروه جدید» را بزنید." : "پیام مستقیمی ندارید. «+ پیام مستقیم» را بزنید."}</div>`; return; }
+  list.innerHTML = chatRooms.map(r => {
+    const label = r.type === "dm" ? "پیام مستقیم" : (r.name || "گروه بدون نام");
+    const n = chatUnread[r.id] || 0;
+    return `<button class="chat-item${chatSel === r.id ? " on" : ""}" data-room="${esc(r.id)}" role="listitem">
+      <span>${esc(label)}<span class="ci-sub">${r.type === "dm" ? "مستقیم" : "گروهی"}</span></span>
+      ${n ? `<span class="unread mono">${fa(n)}</span>` : ""}
+    </button>`;
+  }).join("");
+}
+async function chatOpen(roomId){
+  chatSel = roomId;
+  chatUnread[roomId] = 0;
+  renderChatRooms();
+  await chatLoadMsgs();
+}
+async function chatLoadMsgs(){
+  const box = $("#chatMsgs"); if(!box) return;
+  if(!chatSel){ box.innerHTML = `<div class="chat-empty">یک گفتگو را انتخاب کنید.</div>`; return; }
+  if(!chatReady()){ box.innerHTML = `<div class="chat-empty">اتصال Supabase برقرار نیست.</div>`; return; }
+  try{
+    const { data, error } = await sb.from("messages")
+      .select("id, room_id, sender_id, body, cam_ref, created_at, profiles(username, display_name)")
+      .eq("room_id", chatSel).order("created_at", { ascending:true }).limit(200);
+    if(error) throw error;
+    chatMsgs = data || [];
+    renderChatMsgs();
+  }catch(e){ box.innerHTML = `<div class="chat-empty">خطا در دریافت پیام‌ها.</div>`; }
+}
+function mentionHTML(body){
+  return esc(String(body || "")).replace(/CAM-\d{1,4}/g, m =>
+    `<button type="button" class="cam-mention" data-cam="${m}">${m}</button>`);
+}
+function renderChatMsgs(){
+  const box = $("#chatMsgs"); if(!box) return;
+  if(!chatMsgs.length){ box.innerHTML = `<div class="chat-empty">هنوز پیامی نیست؛ اولین پیام را بنویسید.</div>`; return; }
+  box.innerHTML = chatMsgs.map(m => {
+    const mine = m.sender_id === (session && session.sbId);
+    const who = (m.profiles && (m.profiles.display_name || m.profiles.username)) || (mine ? "من" : "همسایه");
+    const t = m.created_at ? new Date(m.created_at).toLocaleTimeString("fa-IR", { hour:"2-digit", minute:"2-digit" }) : "";
+    return `<div class="chat-msg${mine ? " mine" : ""}">
+      <span class="cm-who">${esc(who)}</span>${mentionHTML(m.body)}
+      <span class="cm-time">${esc(t)}</span></div>`;
+  }).join("");
+  box.scrollTop = box.scrollHeight;
+}
+async function chatSend(){
+  const inp = $("#chatText"); if(!inp) return;
+  const body = inp.value.trim();
+  if(!body) return;
+  if(!chatSel){ toast("ابتدا یک گفتگو انتخاب کنید."); return; }
+  if(!chatReady()){ toast("گفتگو بدون اتصال Supabase در دسترس نیست."); return; }
+  const cam = (body.match(/CAM-\d{1,4}/i) || [null])[0];
+  const { error } = await sb.from("messages").insert({ room_id:chatSel, sender_id:session.sbId, body, cam_ref:cam });
+  if(error){ toast(faErr(error.message)); return; }
+  inp.value = "";
+  await chatLoadMsgs();
+}
+async function chatCreateGroup(){
+  if(!chatReady()){ toast("ساخت گروه به Supabase نیاز دارد."); return; }
+  const name = (window.prompt("نام گروه را وارد کنید:") || "").trim();
+  if(!name) return;
+  const membersRaw = (window.prompt("نام‌های کاربری همسایه‌ها را با کاما جدا کنید (اختیاری):", "") || "").trim();
+  const { data:room, error } = await sb.from("rooms").insert({ type:"group", name, created_by:session.sbId }).select().single();
+  if(error){ toast(faErr(error.message)); return; }
+  await sb.from("room_members").insert({ room_id:room.id, user_id:session.sbId, role:"admin" });
+  const names = membersRaw.split(/[,،\s]+/).map(s => s.trim()).filter(Boolean);
+  for(const n of names){
+    const { data:pf } = await sb.from("profiles").select("id").eq("username", n).maybeSingle();
+    if(pf) await sb.from("room_members").insert({ room_id:room.id, user_id:pf.id, role:"member" });
+  }
+  chatKind = "group"; const k = $("#chatKind"); if(k) k.value = "group";
+  await chatLoadRooms(); await chatOpen(room.id);
+  toast("گروه ساخته شد.");
+}
+async function chatStartDm(){
+  if(!chatReady()){ toast("پیام مستقیم به Supabase نیاز دارد."); return; }
+  const who = (window.prompt("نام کاربری همسایه را وارد کنید:", "") || "").trim();
+  if(!who) return;
+  const { data:pf, error } = await sb.from("profiles").select("id, username").eq("username", who).maybeSingle();
+  if(error || !pf){ toast("کاربری با این نام پیدا نشد."); return; }
+  if(pf.id === session.sbId){ toast("این نام مربوط به خود شماست."); return; }
+  const { data:mine } = await sb.from("room_members").select("room_id, rooms(id,type)").eq("user_id", session.sbId);
+  const existing = (mine || []).map(m => m.rooms).filter(r => r && r.type === "dm");
+  for(const r of existing){
+    const { data:cnt } = await sb.from("room_members").select("user_id").eq("room_id", r.id);
+    const ids = (cnt || []).map(x => x.user_id).sort();
+    if(ids.length === 2 && ids.indexOf(pf.id) >= 0){ await chatOpen(r.id); toast("گفتگوی موجود باز شد."); return; }
+  }
+  const { data:room, error:er2 } = await sb.from("rooms").insert({ type:"dm", name:null, created_by:session.sbId }).select().single();
+  if(er2){ toast(faErr(er2.message)); return; }
+  await sb.from("room_members").insert([
+    { room_id:room.id, user_id:session.sbId, role:"admin" },
+    { room_id:room.id, user_id:pf.id, role:"member" }
+  ]);
+  chatKind = "dm"; const k = $("#chatKind"); if(k) k.value = "dm";
+  await chatLoadRooms(); await chatOpen(room.id);
+  toast("گفتگوی مستقیم ساخته شد.");
+}
+function chatSubscribe(){
+  if(!chatReady()) return;
+  if(chatSub && typeof chatSub.unsubscribe === "function"){ try{ chatSub.unsubscribe(); }catch(e){} chatSub = null; }
+  if(chatPoll){ clearInterval(chatPoll); chatPoll = null; }
+  if(sb.channel && sb.removeChannel){
+    try{
+      chatSub = sb.channel("chat-" + session.sbId)
+        .on("postgres_changes", { event:"INSERT", schema:"public", table:"messages" }, p => {
+          const r = p && p.new ? p.new.room_id : null;
+          if(r && r === chatSel) chatLoadMsgs();
+          else if(r && chatSel !== r){ chatUnread[r] = (chatUnread[r] || 0) + 1; renderChatRooms(); }
+          else chatLoadRooms();
+        })
+        .subscribe(st => { if(st === "CHANNEL_ERROR" || st === "TIMED_OUT") chatPolling(); });
+    }catch(e){ chatPolling(); }
+  } else chatPolling();
+}
+function chatPolling(){
+  if(chatPoll) return;
+  chatPoll = setInterval(() => { if(!chatReady()){ clearInterval(chatPoll); chatPoll = null; return; } chatLoadMsgs(); }, 6000);
+}
+$("#chatRooms").addEventListener("click", e => {
+  const b = e.target.closest("[data-room]");
+  if(b) chatOpen(b.getAttribute("data-room"));
+});
+$("#chatMsgs").addEventListener("click", e => {
+  const m = e.target.closest("[data-cam]");
+  if(!m) return;
+  const code = m.getAttribute("data-cam").toUpperCase();
+  const c = cameras.find(x => String(x.code || "").toUpperCase() === code);
+  switchView("map");
+  if(c){ map.setView([c.lat, c.lng], safeZ(18)); setTimeout(() => { const mk = markers.get(c.id); if(mk) mk.openPopup(); }, 320); toast("رفتن به " + code); }
+  else toast(code + " در فهرست شما نیست.");
+});
+$("#btnSendMsg").addEventListener("click", chatSend);
+$("#chatText").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); chatSend(); } });
+$("#btnNewGroup").addEventListener("click", chatCreateGroup);
+$("#btnNewDm").addEventListener("click", chatStartDm);
+$("#chatKind").addEventListener("change", e => { chatKind = e.target.value; chatSel = null; chatLoadRooms(); });
 /* ── راه‌اندازی ────────────────────────────────────── */
 buildFilterChips();
 cameras = load();
@@ -3081,8 +3666,12 @@ readTicker();
 netStatus();
 setupPWA();
 cleanupOldSW();
+initSupabase();
+sbNoticeOnce();
+wireSupabaseAuth();
 applyTheme(theme, false);
 applySession();
+renderAccount();
 moveIndicator();
 syncCompass();
 if(document.fonts && document.fonts.ready && document.fonts.ready.then){
